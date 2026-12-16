@@ -8,6 +8,7 @@
 
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   SliderControlsKeyboardHelpSection,
@@ -47,8 +48,12 @@ export class ExplorerKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
     ]);
 
     super(
-      [skySection, new SliderControlsKeyboardHelpSection(), new TimeControlsKeyboardHelpSection()],
-      [new BasicActionsKeyboardHelpSection()],
+      [skySection, new SliderControlsKeyboardHelpSection()],
+      [
+        new TimeControlsKeyboardHelpSection(),
+        new ComboBoxKeyboardHelpSection(),
+        new BasicActionsKeyboardHelpSection({ withCheckboxContent: true }),
+      ],
     );
   }
 }
