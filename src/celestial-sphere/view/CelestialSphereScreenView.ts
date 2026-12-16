@@ -183,6 +183,7 @@ export class CelestialSphereScreenView extends ScreenView {
     const textFill = RotatingSkyColors.textColorProperty;
 
     const latitudeControl = new NumberControl(controls.latitudeStringProperty, sky.latitudeProperty, LATITUDE_RANGE, {
+      accessibleName: controls.latitudeStringProperty,
       ...ROTATING_SKY_NUMBER_CONTROL_OPTIONS,
       delta: 1,
       numberDisplayOptions: {

@@ -368,6 +368,7 @@ export class ExplorerScreenView extends ScreenView {
       range: typeof LATITUDE_RANGE,
     ): NumberControl =>
       new NumberControl(labelProperty, property, range, {
+        accessibleName: labelProperty,
         ...ROTATING_SKY_NUMBER_CONTROL_OPTIONS,
         delta: 1,
         numberDisplayOptions: {

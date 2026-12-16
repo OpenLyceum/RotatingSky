@@ -37,6 +37,7 @@ export class RotatingSkyPreferencesNode extends VBox {
       tandemName: string,
     ): NumberControl =>
       new NumberControl(titleProperty, property, range, {
+        accessibleName: titleProperty,
         delta: 1,
         numberDisplayOptions: {
           decimalPlaces: 0,

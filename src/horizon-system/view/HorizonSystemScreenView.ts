@@ -157,6 +157,7 @@ export class HorizonSystemScreenView extends ScreenView {
 
     // ── Control panel (built first so the play area can fill the remainder) ─────
     const latitudeControl = new NumberControl(controls.latitudeStringProperty, sky.latitudeProperty, LATITUDE_RANGE, {
+      accessibleName: controls.latitudeStringProperty,
       ...ROTATING_SKY_NUMBER_CONTROL_OPTIONS,
       delta: 1,
       numberDisplayOptions: {
