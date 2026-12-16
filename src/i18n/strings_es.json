@@ -107,7 +107,15 @@
         "controlArea": "El área de control permite ajustar la latitud, elegir el diagrama del horizonte o la vista del cielo, mirar al norte este sur u oeste, agregar estrellas, animar el tiempo, mostrar u ocultar trazas, regiones de declinación, ángulos, el contenido bajo el horizonte, etiquetas, el meridiano y las referencias de los polos celestes, eliminar todas las estrellas y reiniciar la simulación.",
         "interactionHint": "Explora cómo se ve el cielo desde tu ubicación sobre el horizonte."
       },
-      "currentDetails": "El observador está a una latitud de {{latitude}} grados. Estrellas mostradas: {{starCount}}. El tiempo sidéreo local es de {{time}} horas."
+      "currentDetails": "El observador está a una latitud de {{latitude}} grados. Estrellas mostradas: {{starCount}}. El tiempo sidéreo local es de {{time}} horas.",
+      "responses": {
+        "starAdded": "Estrella agregada al cielo.",
+        "starsRemoved": "Todas las estrellas eliminadas.",
+        "trailsReset": "Trazas de estrellas borradas.",
+        "trailsShown": "Trazas de estrellas mostradas.",
+        "trailsHidden": "Trazas de estrellas ocultas.",
+        "domeSnapped": "Diagrama del horizonte alineado con la dirección de la vista."
+      }
     },
     "celestialSphere": {
       "screenSummary": {
@@ -115,7 +123,15 @@
         "controlArea": "El área de control permite ajustar la latitud, alternar entre los sistemas de la esfera celeste y del horizonte, seguir las preguntas guiadas, abrir las herramientas de laboratorio para el tiempo y la apariencia, y reiniciar la simulación.",
         "interactionHint": "Cambia de sistema y modifica la latitud para ver cómo queda el polo celeste sobre el horizonte."
       },
-      "currentDetails": "El observador está a una latitud de {{latitude}} grados. El tiempo sidéreo local es de {{time}} horas. La altitud del polo celeste es de {{poleAltitude}} grados."
+      "currentDetails": "El observador está a una latitud de {{latitude}} grados. El tiempo sidéreo local es de {{time}} horas. La altitud del polo celeste es de {{poleAltitude}} grados.",
+      "responses": {
+        "switchedToHorizon": "Cambio al sistema del horizonte.",
+        "switchedToCelestial": "Cambio al sistema de la esfera celeste.",
+        "labToolsExpanded": "Herramientas de laboratorio desplegadas.",
+        "labToolsCollapsed": "Herramientas de laboratorio contraídas.",
+        "guideStarShown": "Estrella guía mostrada en la esfera celeste.",
+        "guideStarHidden": "Estrella guía oculta."
+      }
     },
     "explorer": {
       "screenSummary": {
@@ -123,7 +139,13 @@
         "controlArea": "El área de control permite agregar estrellas, animar el tiempo, mostrar u ocultar los rastros de estrellas, establecer tu ubicación en el mapa y reiniciar la simulación.",
         "interactionHint": "Ajusta la latitud y avanza el tiempo para explorar el cielo giratorio."
       },
-      "currentDetails": "El observador está a una latitud de {{latitude}} grados y una longitud de {{longitude}} grados. Estrellas mostradas: {{starCount}}. El tiempo sidéreo local es de {{time}} horas."
+      "currentDetails": "El observador está a una latitud de {{latitude}} grados y una longitud de {{longitude}} grados. Estrellas mostradas: {{starCount}}. El tiempo sidéreo local es de {{time}} horas.",
+      "responses": {
+        "starAdded": "Estrella agregada a ambas vistas.",
+        "starsRemoved": "Todas las estrellas eliminadas.",
+        "trailsReset": "Trazas de estrellas borradas.",
+        "patternAdded": "Patrón de estrellas {{pattern}} agregado."
+      }
     }
   },
   "preferences": {

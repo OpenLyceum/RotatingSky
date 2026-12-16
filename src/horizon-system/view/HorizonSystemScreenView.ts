@@ -148,6 +148,7 @@ export class HorizonSystemScreenView extends ScreenView {
     this.model = model;
     const sky = model.sky;
     const controls = StringManager.getInstance().getControls();
+    const a11yResponses = StringManager.getInstance().getHorizonSystemA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
 
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
@@ -174,21 +175,39 @@ export class HorizonSystemScreenView extends ScreenView {
     const pushButton = (
       labelProperty: typeof controls.addStarStringProperty,
       listener: () => void,
+      accessibleContextResponse?: typeof controls.addStarStringProperty,
     ): RectangularPushButton =>
       new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         content: new Text(labelProperty, { font: new PhetFont(CONTROL_FONT_SIZE), fill: LIGHT_SURFACE_TEXT_FILL }),
         listener,
         accessibleName: labelProperty,
+        ...(accessibleContextResponse ? { accessibleContextResponse } : {}),
       });
 
-    const addStarButton = pushButton(controls.addStarStringProperty, () => sky.addRandomStar());
-    const resetTrailsButton = pushButton(controls.resetStarTrailsStringProperty, () => sky.resetStarTrails());
-    const removeAllButton = pushButton(controls.removeAllStarsStringProperty, () => sky.removeAllStars());
-    const snapDomeButton = pushButton(controls.snapDomeToDirectionStringProperty, () => {
-      this.projection.azimuthProperty.value = viewDirectionDomeAzimuth(model.viewDirectionProperty.value);
-      this.projection.elevationProperty.value = DEFAULT_DOME_ELEVATION;
-    });
+    const addStarButton = pushButton(
+      controls.addStarStringProperty,
+      () => sky.addRandomStar(),
+      a11yResponses.starAddedStringProperty,
+    );
+    const resetTrailsButton = pushButton(
+      controls.resetStarTrailsStringProperty,
+      () => sky.resetStarTrails(),
+      a11yResponses.trailsResetStringProperty,
+    );
+    const removeAllButton = pushButton(
+      controls.removeAllStarsStringProperty,
+      () => sky.removeAllStars(),
+      a11yResponses.starsRemovedStringProperty,
+    );
+    const snapDomeButton = pushButton(
+      controls.snapDomeToDirectionStringProperty,
+      () => {
+        this.projection.azimuthProperty.value = viewDirectionDomeAzimuth(model.viewDirectionProperty.value);
+        this.projection.elevationProperty.value = DEFAULT_DOME_ELEVATION;
+      },
+      a11yResponses.domeSnappedStringProperty,
+    );
 
     const timeControl = new TimeControlNode(sky.timer.isPlayingProperty, {
       timeSpeedProperty: sky.timeSpeedProperty,
@@ -205,6 +224,10 @@ export class HorizonSystemScreenView extends ScreenView {
     const checkbox = (
       property: typeof sky.starTrailsVisibleProperty,
       labelProperty: typeof controls.starTrailsStringProperty,
+      responses?: {
+        checked?: typeof controls.starTrailsStringProperty;
+        unchecked?: typeof controls.starTrailsStringProperty;
+      },
     ): Checkbox =>
       new Checkbox(
         property,
@@ -212,6 +235,8 @@ export class HorizonSystemScreenView extends ScreenView {
         {
           ...ROTATING_SKY_CHECKBOX_OPTIONS,
           accessibleName: labelProperty,
+          ...(responses?.checked ? { accessibleContextResponseChecked: responses.checked } : {}),
+          ...(responses?.unchecked ? { accessibleContextResponseUnchecked: responses.unchecked } : {}),
         },
       );
 
@@ -273,7 +298,10 @@ export class HorizonSystemScreenView extends ScreenView {
       { spacing: 4, radioButtonOptions: { radius: 6 } },
     );
 
-    const trailsCheckbox = checkbox(sky.starTrailsVisibleProperty, controls.starTrailsStringProperty);
+    const trailsCheckbox = checkbox(sky.starTrailsVisibleProperty, controls.starTrailsStringProperty, {
+      checked: a11yResponses.trailsShownStringProperty,
+      unchecked: a11yResponses.trailsHiddenStringProperty,
+    });
     const riseSetCheckbox = checkbox(sky.riseSetRegionVisibleProperty, controls.showRiseSetStringProperty);
     const circumpolarCheckbox = checkbox(sky.circumpolarRegionVisibleProperty, controls.showCircumpolarStringProperty);
     const neverRiseCheckbox = checkbox(sky.neverRiseRegionVisibleProperty, controls.showNeverRiseStringProperty);

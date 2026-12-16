@@ -23,6 +23,7 @@ import type { ScreenViewOptions } from "scenerystack/sim";
 import { ScreenView } from "scenerystack/sim";
 import { AccordionBox, Checkbox, HSlider, RectangularPushButton } from "scenerystack/sun";
 import { Animation, Easing } from "scenerystack/twixt";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -124,6 +125,7 @@ export class CelestialSphereScreenView extends ScreenView {
 
     const sky = model.sky;
     const controls = StringManager.getInstance().getControls();
+    const a11yResponses = StringManager.getInstance().getCelestialSphereA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
 
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
@@ -132,6 +134,7 @@ export class CelestialSphereScreenView extends ScreenView {
     this.addChild(backgroundRect);
 
     // ── Switch-systems morph ──────────────────────────────────────────────────
+    const systemSwitchUtterance = new Utterance();
     let morphAnimation: Animation | null = null;
     const morphTo = (target: number): void => {
       morphAnimation?.stop();
@@ -144,6 +147,11 @@ export class CelestialSphereScreenView extends ScreenView {
       });
       morphAnimation.endedEmitter.addListener(() => {
         model.isMorphingProperty.value = false;
+        systemSwitchUtterance.alert =
+          target >= 0.5
+            ? a11yResponses.switchedToHorizonStringProperty
+            : a11yResponses.switchedToCelestialStringProperty;
+        this.addAccessibleContextResponse(systemSwitchUtterance);
       });
       morphAnimation.start();
     };
@@ -385,6 +393,8 @@ export class CelestialSphereScreenView extends ScreenView {
       {
         ...ROTATING_SKY_CHECKBOX_OPTIONS,
         accessibleName: controls.addStarStringProperty,
+        accessibleContextResponseChecked: a11yResponses.guideStarShownStringProperty,
+        accessibleContextResponseUnchecked: a11yResponses.guideStarHiddenStringProperty,
       },
     );
 
@@ -420,6 +430,8 @@ export class CelestialSphereScreenView extends ScreenView {
       expandCollapseButtonOptions: { sideLength: LAB_TOOLS_EXPAND_BUTTON_SIDE },
       useExpandedBoundsWhenCollapsed: false,
       accessibleName: controls.labToolsStringProperty,
+      accessibleContextResponseExpanded: a11yResponses.labToolsExpandedStringProperty,
+      accessibleContextResponseCollapsed: a11yResponses.labToolsCollapsedStringProperty,
     });
 
     // Bridge-first primary panel: latitude, switch, pole altitude identity.

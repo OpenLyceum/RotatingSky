@@ -107,7 +107,15 @@
         "controlArea": "La zone de contrôle permet de régler la latitude, de choisir le diagramme de l'horizon ou la vue du ciel, de regarder vers le nord l'est le sud ou l'ouest, d'ajouter des étoiles, d'animer le temps, d'afficher ou de masquer les traînées, les régions de déclinaison, les angles, le contenu sous l'horizon, les étiquettes, le méridien et les références des pôles célestes, de supprimer toutes les étoiles et de réinitialiser la simulation.",
         "interactionHint": "Explorez l'aspect du ciel depuis votre position au-dessus de l'horizon."
       },
-      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés. Étoiles affichées : {{starCount}}. Le temps sidéral local est de {{time}} heures."
+      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés. Étoiles affichées : {{starCount}}. Le temps sidéral local est de {{time}} heures.",
+      "responses": {
+        "starAdded": "Étoile ajoutée au ciel.",
+        "starsRemoved": "Toutes les étoiles ont été supprimées.",
+        "trailsReset": "Traînées d'étoiles effacées.",
+        "trailsShown": "Traînées d'étoiles affichées.",
+        "trailsHidden": "Traînées d'étoiles masquées.",
+        "domeSnapped": "Diagramme de l'horizon aligné sur la direction de vue."
+      }
     },
     "celestialSphere": {
       "screenSummary": {
@@ -115,7 +123,15 @@
         "controlArea": "La zone de contrôle permet de régler la latitude, de basculer entre les systèmes sphère céleste et horizon, de suivre les questions guidées, d'ouvrir les outils de laboratoire pour le temps et l'affichage, et de réinitialiser la simulation.",
         "interactionHint": "Changez de système et modifiez la latitude pour voir comment le pôle céleste se place au-dessus de l'horizon."
       },
-      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés. Le temps sidéral local est de {{time}} heures. L'altitude du pôle céleste est de {{poleAltitude}} degrés."
+      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés. Le temps sidéral local est de {{time}} heures. L'altitude du pôle céleste est de {{poleAltitude}} degrés.",
+      "responses": {
+        "switchedToHorizon": "Passage au système de l'horizon.",
+        "switchedToCelestial": "Passage au système de la sphère céleste.",
+        "labToolsExpanded": "Outils de laboratoire déployés.",
+        "labToolsCollapsed": "Outils de laboratoire repliés.",
+        "guideStarShown": "Étoile guide affichée sur la sphère céleste.",
+        "guideStarHidden": "Étoile guide masquée."
+      }
     },
     "explorer": {
       "screenSummary": {
@@ -123,7 +139,13 @@
         "controlArea": "La zone de contrôle permet d'ajouter des étoiles, d'animer le temps, d'afficher ou de masquer les traînées d'étoiles, de définir votre position sur la carte et de réinitialiser la simulation.",
         "interactionHint": "Ajustez la latitude et avancez le temps pour explorer le ciel tournant."
       },
-      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés et une longitude de {{longitude}} degrés. Étoiles affichées : {{starCount}}. Le temps sidéral local est de {{time}} heures."
+      "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés et une longitude de {{longitude}} degrés. Étoiles affichées : {{starCount}}. Le temps sidéral local est de {{time}} heures.",
+      "responses": {
+        "starAdded": "Étoile ajoutée aux deux vues.",
+        "starsRemoved": "Toutes les étoiles ont été supprimées.",
+        "trailsReset": "Traînées d'étoiles effacées.",
+        "patternAdded": "Motif d'étoiles {{pattern}} ajouté."
+      }
     }
   },
   "preferences": {

@@ -18,11 +18,13 @@
 import { DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { clamp, Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { ScreenView } from "scenerystack/sim";
 import { Checkbox, ComboBox, HSlider, RectangularPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { AnimationDuration } from "../../common/model/AnimationDuration.js";
 import type { SkyModel } from "../../common/model/SkyModel.js";
 import {
@@ -146,6 +148,7 @@ export class ExplorerScreenView extends ScreenView {
     );
     this.localSiderealTimeProperty = localSiderealTimeProperty;
     const controls = StringManager.getInstance().getControls();
+    const a11yResponses = StringManager.getInstance().getExplorerA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
     const textFill = RotatingSkyColors.textColorProperty;
 
@@ -354,12 +357,17 @@ export class ExplorerScreenView extends ScreenView {
         fill: textFill,
       });
 
-    const pushButton = (labelProperty: typeof controls.addStarRandomlyStringProperty, listener: () => void) =>
+    const pushButton = (
+      labelProperty: typeof controls.addStarRandomlyStringProperty,
+      listener: () => void,
+      accessibleContextResponse?: typeof controls.addStarRandomlyStringProperty,
+    ) =>
       new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         content: new Text(labelProperty, { font: new PhetFont(CONTROL_FONT_SIZE), fill: LIGHT_SURFACE_TEXT_FILL }),
         listener,
         accessibleName: labelProperty,
+        ...(accessibleContextResponse ? { accessibleContextResponse } : {}),
       });
 
     const numberControl = (
@@ -535,10 +543,15 @@ export class ExplorerScreenView extends ScreenView {
     ];
     // Action-style picker: selecting a pattern adds stars, then snaps back to the prompt.
     // reentrant allows resetting value from within the selection listener.
+    const patternUtterance = new Utterance();
     const patternProperty = new Property<StarPattern | null>(null, { reentrant: true });
     patternProperty.lazyLink((pattern) => {
       if (pattern) {
         sky.addPattern(pattern.stars, pattern.edges);
+        patternUtterance.alert = StringUtils.fillIn(a11yResponses.patternAddedStringProperty, {
+          pattern: pattern.nameProperty.value,
+        });
+        this.addAccessibleContextResponse(patternUtterance);
         patternProperty.value = null;
       }
     });
@@ -569,9 +582,21 @@ export class ExplorerScreenView extends ScreenView {
       },
     );
 
-    const addStarButton = pushButton(controls.addStarRandomlyStringProperty, () => sky.addRandomStar());
-    const removeAllButton = pushButton(controls.removeAllStarsStringProperty, () => sky.removeAllStars());
-    const resetTrailsButton = pushButton(controls.resetStarTrailsStringProperty, () => sky.resetStarTrails());
+    const addStarButton = pushButton(
+      controls.addStarRandomlyStringProperty,
+      () => sky.addRandomStar(),
+      a11yResponses.starAddedStringProperty,
+    );
+    const removeAllButton = pushButton(
+      controls.removeAllStarsStringProperty,
+      () => sky.removeAllStars(),
+      a11yResponses.starsRemovedStringProperty,
+    );
+    const resetTrailsButton = pushButton(
+      controls.resetStarTrailsStringProperty,
+      () => sky.resetStarTrails(),
+      a11yResponses.trailsResetStringProperty,
+    );
 
     const radioText = (labelProperty: typeof controls.noStarTrailsStringProperty): Text =>
       new Text(labelProperty, { font: new PhetFont(CONTROL_FONT_SIZE), fill: textFill });

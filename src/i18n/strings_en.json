@@ -107,7 +107,15 @@
         "controlArea": "The control area lets you set the latitude, choose horizon diagram or sky view, face north east south or west, add stars, animate time, show or hide star trails, declination regions, angles, content below the horizon, labels, the meridian, and celestial-pole references, remove all stars, and reset the simulation.",
         "interactionHint": "Explore how the sky looks from your location above the horizon."
       },
-      "currentDetails": "The observer is at latitude {{latitude}} degrees. Stars shown: {{starCount}}. The local sidereal time is {{time}} hours."
+      "currentDetails": "The observer is at latitude {{latitude}} degrees. Stars shown: {{starCount}}. The local sidereal time is {{time}} hours.",
+      "responses": {
+        "starAdded": "Star added to the sky.",
+        "starsRemoved": "All stars removed.",
+        "trailsReset": "Star trails cleared.",
+        "trailsShown": "Star trails shown.",
+        "trailsHidden": "Star trails hidden.",
+        "domeSnapped": "Horizon diagram aligned with the view direction."
+      }
     },
     "celestialSphere": {
       "screenSummary": {
@@ -115,7 +123,15 @@
         "controlArea": "The control area lets you set the latitude, switch between the celestial-sphere and horizon systems, follow guided prompts, open lab tools for time and appearance, and reset the simulation.",
         "interactionHint": "Switch systems and change the latitude to see how the celestial pole sits above the horizon."
       },
-      "currentDetails": "The observer is at latitude {{latitude}} degrees. The local sidereal time is {{time}} hours. The celestial pole altitude is {{poleAltitude}} degrees."
+      "currentDetails": "The observer is at latitude {{latitude}} degrees. The local sidereal time is {{time}} hours. The celestial pole altitude is {{poleAltitude}} degrees.",
+      "responses": {
+        "switchedToHorizon": "Switched to horizon system.",
+        "switchedToCelestial": "Switched to celestial sphere system.",
+        "labToolsExpanded": "Lab tools expanded.",
+        "labToolsCollapsed": "Lab tools collapsed.",
+        "guideStarShown": "Guide star shown on the celestial sphere.",
+        "guideStarHidden": "Guide star hidden."
+      }
     },
     "explorer": {
       "screenSummary": {
@@ -123,7 +139,13 @@
         "controlArea": "The control area lets you add stars, animate time, show or hide star trails, set your location on the map, and reset the simulation.",
         "interactionHint": "Adjust the latitude and advance time to explore the rotating sky."
       },
-      "currentDetails": "The observer is at latitude {{latitude}} degrees and longitude {{longitude}} degrees. Stars shown: {{starCount}}. The local sidereal time is {{time}} hours."
+      "currentDetails": "The observer is at latitude {{latitude}} degrees and longitude {{longitude}} degrees. Stars shown: {{starCount}}. The local sidereal time is {{time}} hours.",
+      "responses": {
+        "starAdded": "Star added to both views.",
+        "starsRemoved": "All stars removed.",
+        "trailsReset": "Star trails cleared.",
+        "patternAdded": "{{pattern}} star pattern added."
+      }
     }
   },
   "preferences": {
