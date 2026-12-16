@@ -19,12 +19,14 @@ src/common/
   SkyCoordinates.ts          pure transforms + declinationBand (unit-tested)
   SkyProjection.ts           orthographic projector; dispose()
   skyMorph.ts                equatorial↔horizon frameMatrixForBlend
-  TimeModel.ts               play/pause + elapsed seconds
+  TimeModel.ts               template-owned play/pause + elapsed time (options API)
   view/HorizonDomeNode.ts, CelestialSphereNode.ts, SkyStarsNode.ts, SkyTrailsNode.ts
   view/DeclinationRegionsNode.ts, EarthGlobeNode.ts, FlatEarthMapNode.ts, …
-  model/EarthShoreDataLow.ts, EarthShoreDataHigh.ts, EarthShoreData.ts
+  view/EarthShoreDataLow.ts, EarthShoreDataHigh.ts, EarthShoreData.ts
 
-src/<screen>/model/          thin wrappers composing SkyModel
+src/horizon-system/          HorizonSystemScreen, model/HorizonSystemModel.ts, view/…
+src/celestial-sphere/        CelestialSphereScreen, model/CelestialSphereModel.ts, view/…
+src/explorer/                ExplorerScreen, model/ExplorerModel.ts, view/…
 src/preferences/             RotatingSkyPreferencesModel, Node, query params
 ```
 
@@ -67,7 +69,7 @@ Duration limit (Explorer): tracks elapsed sidereal hours since play start; auto-
 - **`SkyStarsNode`**: caller supplies `starToPoint` + optional `pointToEquatorial` (enables drag).
 - **`SkyTrailsNode`**: samples LST from `trailStartTime`; Explorer passes longitude-adjusted local LST.
 - **`DeclinationRegionsNode`**: `projectDeclinationBand` with frame-specific `toVector` — used on Horizon +
-  Explorer (**not** a separate `SkyBandsNode`).
+  Explorer (there is no separate sky-bands node).
 - **`attachSkyCameraInteraction`**: Ctrl-drag advances LST; Shift-click add star **only when `onAddStarAt`
   provided (Explorer)**.
 - **Explorer `localSiderealTimeProperty`**: `DerivedProperty([siderealTime, longitude], …)` — critical for
@@ -84,6 +86,13 @@ Duration limit (Explorer): tracks elapsed sidereal hours since play start; auto-
 
 - `RotatingSkyPanel`, `RotatingSkyButtonOptions`, `RotatingSkyControlOptions`, `RotatingSkyHotkeyData`.
 
+## Accessibility
+
+Each screen registers `*ScreenSummaryContent` (live `currentDetailsContent`), `*KeyboardHelpContent`,
+and explicit `pdomOrder`. Every interactive control — including the latitude/longitude `NumberControl`s
+in `HorizonSystemScreenView`, `CelestialSphereScreenView`, `ExplorerScreenView`, and
+`RotatingSkyPreferencesNode` — sets an explicit `accessibleName`.
+
 ## Disposal
 
 Screen-lifetime models. `TimeModel.dispose()` exists; `SkyModel` does not dispose it. Dynamic star
@@ -91,14 +100,26 @@ removal calls `Star.dispose()`.
 
 ## Testing
 
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
 | File | Covers |
 |---|---|
-| `SkyCoordinates.test.ts` | NCP altitude = φ, transits, round-trips, declination bands |
-| `SkyModel.test.ts` | stars, cap, time stepping, duration auto-pause, reset |
-| `TimeModel.test.ts` | play/pause elapsed time |
-| `ViewDirection.test.ts` | cardinal azimuth helpers |
-| `skyGraphics.test.ts` | projection graphics helpers |
-| `memory-leak.test.ts` | fleet dispose pattern |
+| `tests/SkyCoordinates.test.ts` | NCP altitude = φ, transits, round-trips, declination bands |
+| `tests/HorizonHandedness.test.ts` | horizon-frame handedness (`HORIZON_FRAME_MATRIX`) |
+| `tests/SkyModel.test.ts` | stars, cap, time stepping, duration auto-pause, reset |
+| `tests/SkyTrailsNode.test.ts` | star-trail geometry and visibility |
+| `tests/TimeModel.test.ts` | play/pause elapsed time |
+| `tests/ViewDirection.test.ts` | cardinal azimuth helpers |
+| `tests/skyGraphics.test.ts` | projection graphics helpers |
+| `tests/memory-leak.test.ts` | fleet dispose pattern (`tests/helpers/memoryLeak.ts`) |
+
+Additional verification suites:
+
+- Architecture & lint plugins: `npm run test:architecture` (`tests/architecture.node-test.ts`,
+  `tests/biome-plugins.node-test.ts`) and `npm run check:architecture`.
+- Browser regression: `npm run test:browser` (`tests/browser/coordinate-fields.spec.ts`).
+- Soak: `npm run test:soak` (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts`).
+- Fuzz: `npm run test:fuzz` / `test:fuzz:quick` / `test:fuzz:long` (`tests/fuzz/fuzz.spec.ts`).
 
 ## Multi-screen
 
