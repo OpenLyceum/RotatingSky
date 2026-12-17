@@ -43,6 +43,7 @@ Three **independent** screen models — each constructs its own `SkyModel` seede
 - `DeclinationRegionsNode` uses frame-specific `toVector` — shades circumpolar / rise-set / never-rise caps on both dome and sphere.
 - `attachSkyCameraInteraction`: Ctrl-drag advances LST; Shift-click add star only when `onAddStarAt` is provided (**Explorer only**).
 - Default earth map resolution is **`high`** (Natural Earth).
+- `npm run earth-shore` (`scripts/generate-earth-shore-data.ts`) regenerates `EarthShoreData.ts` from the public-domain Natural Earth land GeoJSON in `scripts/data/natural-earth/`.
 
 ## Accessibility
 
@@ -51,7 +52,7 @@ Each screen registers `*ScreenSummaryContent` and `*KeyboardHelpContent`, with e
 
 ## Compliance carve-outs
 
-- `data/`: Natural Earth land GeoJSON (public domain) read by `npm run earth-shore` (`scripts/generate-earth-shore-data.ts`) to regenerate `EarthShoreData.ts`.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
 
 ## Testing
 

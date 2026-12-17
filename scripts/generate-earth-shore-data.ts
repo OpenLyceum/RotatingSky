@@ -2,7 +2,7 @@
  * generate-earth-shore-data.ts
  *
  * Builds src/common/view/EarthShoreDataHigh.ts from Natural Earth land polygons.
- * Source GeoJSON lives in data/natural-earth/ (110m by default; pass "50m" for finer detail).
+ * Source GeoJSON lives in scripts/data/natural-earth/ (110m by default; pass "50m" for finer detail).
  *
  * Run with: npm run earth-shore
  *           npm run earth-shore -- 50m
@@ -25,7 +25,7 @@ type EarthShorePoint = { x: number; y: number; z: number };
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const resolution = process.argv[2] === "50m" ? "50m" : "110m";
-const inputPath = resolve(root, "data", "natural-earth", `ne_${resolution}_land.geojson`);
+const inputPath = resolve(root, "scripts", "data", "natural-earth", `ne_${resolution}_land.geojson`);
 const outputPath = resolve(root, "src", "common", "view", "EarthShoreDataHigh.ts");
 
 const DECIMALS = 4;
