@@ -14,6 +14,7 @@
 
 import { Multilink, type Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { clamp, Vector3 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { DragListener, KeyboardListener, Node, Path } from "scenerystack/scenery";
 import RotatingSkyColors from "../../RotatingSkyColors.js";
 import { STAR_RADIUS } from "../../RotatingSkyConstants.js";
@@ -82,6 +83,7 @@ export class CoordinateGuideNode extends Node {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, STAR_RADIUS + 6),
       accessibleName: options.accessibleNameProperty,
       ...(options.accessibleHelpTextProperty && { accessibleHelpText: options.accessibleHelpTextProperty }),
     });

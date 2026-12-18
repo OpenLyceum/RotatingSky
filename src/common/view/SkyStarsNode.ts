@@ -15,6 +15,7 @@
 
 import { Multilink, type TReadOnlyProperty, type UnknownMultilink } from "scenerystack/axon";
 import { clamp, type Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { DragListener, KeyboardListener, Node, Path } from "scenerystack/scenery";
 import RotatingSkyColors from "../../RotatingSkyColors.js";
 import { STAR_RADIUS } from "../../RotatingSkyConstants.js";
@@ -65,6 +66,7 @@ export class SkyStarsNode extends Node {
       cursor: canMove ? "pointer" : "default",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, STAR_RADIUS + 6),
       ...(this.options.accessibleName && { accessibleName: this.options.accessibleName }),
       ...(this.options.accessibleHelpText && { accessibleHelpText: this.options.accessibleHelpText }),
     });
