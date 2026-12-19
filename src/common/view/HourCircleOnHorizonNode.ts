@@ -43,7 +43,7 @@ export class HourCircleOnHorizonNode extends Node {
       opacity: 0.6,
     });
     const front = new Path(null, { stroke: RotatingSkyColors.accentColorProperty, lineWidth: 1.5 });
-    const label = new Text(StringManager.getInstance().getControls().hourCircleZeroStringProperty, {
+    const label = new Text(StringManager.getInstance().getControlStrings().hourCircleZeroStringProperty, {
       font: new PhetFont(12),
       fill: RotatingSkyColors.accentColorProperty,
     });

@@ -124,7 +124,7 @@ export class CelestialSphereScreenView extends ScreenView {
     super(options);
 
     const sky = model.sky;
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const a11yResponses = StringManager.getInstance().getCelestialSphereA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
 

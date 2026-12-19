@@ -116,8 +116,13 @@ export class StringManager {
    * Visible labels for the shared sky controls (latitude, add star, trails,
    * bands, the RA/Dec readout, …), used across all three screens.
    */
-  public getControls() {
+  public getControlStrings() {
     return stringProperties.controls;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**
