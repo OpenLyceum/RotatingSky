@@ -147,7 +147,7 @@ export class HorizonSystemScreenView extends ScreenView {
 
     this.model = model;
     const sky = model.sky;
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const a11yResponses = StringManager.getInstance().getHorizonSystemA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
 

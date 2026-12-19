@@ -48,7 +48,7 @@ export class EditableNumberFieldNode extends HBox {
   public constructor(options: EditableNumberFieldNodeOptions) {
     const { labelProperty, unit, decimalPlaces, onCommit } = options;
 
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const labelStringProperty = new PatternStringProperty(controls.fieldLabelPatternStringProperty, {
       label: labelProperty,
     });
@@ -224,7 +224,7 @@ export class EditableNumberFieldNode extends HBox {
   }
 
   private showUnknownValue(): void {
-    this.valueStringProperty.value = StringManager.getInstance().getControls().unknownValueStringProperty.value;
+    this.valueStringProperty.value = StringManager.getInstance().getControlStrings().unknownValueStringProperty.value;
   }
 
   private updateValueText(): void {

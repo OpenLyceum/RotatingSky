@@ -156,7 +156,7 @@ export class FlatEarthMapNode extends Node {
     options: FlatEarthMapNodeOptions,
   ) {
     const { width, height } = options;
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
 
     const lonToX = (lon: number): number => ((lon + 180) / 360) * width;
     const latToY = (lat: number): number => ((90 - lat) / 180) * height;
