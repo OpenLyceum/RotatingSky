@@ -15,8 +15,7 @@ import { fileURLToPath } from "node:url";
 type LonLat = [number, number];
 type GeoJsonPolygon = LonLat[][];
 type GeoJsonGeometry =
-  | { type: "Polygon"; coordinates: GeoJsonPolygon }
-  | { type: "MultiPolygon"; coordinates: GeoJsonPolygon[] };
+  { type: "Polygon"; coordinates: GeoJsonPolygon } | { type: "MultiPolygon"; coordinates: GeoJsonPolygon[] };
 type GeoJsonFeature = { geometry: GeoJsonGeometry };
 type GeoJsonFeatureCollection = { features: GeoJsonFeature[] };
 
