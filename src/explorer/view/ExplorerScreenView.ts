@@ -147,7 +147,7 @@ export class ExplorerScreenView extends ScreenView {
       (siderealTime, longitude) => normalizeHours(siderealTime + (longitude / 360) * HOURS_PER_DAY),
     );
     this.localSiderealTimeProperty = localSiderealTimeProperty;
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const a11yResponses = StringManager.getInstance().getExplorerA11yStrings().responses;
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
     const textFill = RotatingSkyColors.textColorProperty;

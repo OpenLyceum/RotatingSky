@@ -115,11 +115,14 @@ export class FirstPersonSkyViewNode extends Node {
       fill: RotatingSkyColors.accentColorProperty,
       pickable: false,
     });
-    const poleLabel = new Text(StringManager.getInstance().getControls().northCelestialPoleAbbreviationStringProperty, {
-      font: new PhetFont({ size: 11, weight: "bold" }),
-      fill: RotatingSkyColors.accentColorProperty,
-      pickable: false,
-    });
+    const poleLabel = new Text(
+      StringManager.getInstance().getControlStrings().northCelestialPoleAbbreviationStringProperty,
+      {
+        font: new PhetFont({ size: 11, weight: "bold" }),
+        fill: RotatingSkyColors.accentColorProperty,
+        pickable: false,
+      },
+    );
     const directionLabel = new Text(options.directionLabelProperty, {
       font: new PhetFont({ size: CONTROL_FONT_SIZE + 2, weight: "bold" }),
       fill: RotatingSkyColors.cardinalLabelColorProperty,

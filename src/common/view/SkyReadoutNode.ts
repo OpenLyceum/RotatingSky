@@ -33,7 +33,7 @@ export class SkyReadoutNode extends VBox {
   private starLink: UnknownMultilink | null = null;
 
   public constructor(model: SkyModel, options: SkyReadoutNodeOptions) {
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const { frame } = options;
     const siderealTimeProperty = options.siderealTimeProperty ?? model.siderealTimeProperty;
 

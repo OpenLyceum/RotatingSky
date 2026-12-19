@@ -83,7 +83,7 @@ describe("first-person trails", () => {
     const node = new FirstPersonSkyViewNode(model, {
       bounds: new Bounds2(0, 0, 300, 300),
       viewDirectionProperty: new EnumerationProperty(ViewDirection.NORTH),
-      directionLabelProperty: StringManager.getInstance().getControls().viewDirectionNorthStringProperty,
+      directionLabelProperty: StringManager.getInstance().getControlStrings().viewDirectionNorthStringProperty,
     });
     const shapes = (): string =>
       node.children
