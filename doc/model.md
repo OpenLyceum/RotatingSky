@@ -1,8 +1,7 @@
-# Model - Rotating Sky
+# Rotating Sky — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation,
-in terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+A star keeps its right ascension and declination as the sky turns.
+See [implementation notes](implementation-notes.md) for projection and trail details.
 
 ## Overview
 
@@ -19,10 +18,10 @@ geometry from different viewpoints.
 - **Explorer** combines map location (latitude and longitude), dual views (celestial sphere + horizon
   dome), star **patterns** (Big Dipper, Orion, etc.), richer trail modes, and animation duration limits.
 
-All three screens share the same astronomy rules in `SkyCoordinates.ts`, but each keeps an **independent**
-`SkyModel` — changing latitude, time, or stars on one screen does not affect the others. Default
-observer latitude and longitude come from shared Preferences (and URL query parameters); Reset All
-restores each screen to those defaults.
+Each screen keeps its own observer, clock and stars. Reset reads the current
+location preferences. Horizon System opens on the diagram with east selected
+for the cardinal view. The Celestial Sphere guide star starts hidden at
+RA 6 h, Dec +30°.
 
 ## Per-screen capability matrix
 
@@ -31,12 +30,12 @@ restores each screen to those defaults.
 | Longitude affects sky | No (reference LST only) | No | **Yes** (local sidereal time) |
 | User-placed stars | Add random; drag on dome | Guide star only (sliders) | Random, shift-click, 7 patterns |
 | Star trails | On/off (default **on**) | None | None / 3 h / 24 h |
-| Animation speed | SLOW / NORMAL / FAST | Same | Same + continuous rate slider |
+| Animation speed | Normal / Slow | Normal / Slow | Continuous rate slider |
 | Animation duration limit | No | No | 1, 3, 6, 12, 24 sidereal h or continuous |
 | Declination regions | Optional shading | No | Both equatorial and horizon frames |
-| Ecliptic overlay | Optional | Shown on sphere | Optional on both views |
+| Ecliptic overlay | Absent | Fixed great circle | Celestial sphere only |
 
-On **Explorer**, longitude shifts **local sidereal time** = LST + (λ/360)×24 h, rotating the observer's
+On **Explorer**, longitude shifts **local sidereal time** = reference time + (λ/360)×24 h, rotating the observer's
 sky relative to the fixed celestial sphere — not just the flat Earth map.
 
 ## Quantities and units
@@ -45,19 +44,19 @@ sky relative to the fixed celestial sphere — not just the flat Earth map.
 |---|---|---|---|
 | Observer latitude | φ | degrees (+N / −S) | −90 – 90 (default 40° Boulder) |
 | Observer longitude | λ | degrees (+E / −W) | −180 – 180 (default −105°; Explorer astronomy) |
-| Local sidereal time | LST | hours | 0 – 24; advances while playing |
+| Local sidereal time | LST | hours | reference starts at 0 h, Explorer local time at 17 h for −105° |
 | Right ascension | RA | hours | 0 – 24 |
 | Declination | Dec | degrees | −90 – 90 |
 | Altitude | alt | degrees above horizon | −90 – 90 |
 | Azimuth | az | degrees from North through East | 0 – 360 |
 | Hour angle | H | hours | LST − RA, wrapped to **[−12, +12)** |
-| Animation rate | — | sidereal h / real s | NORMAL: **1 h/s** → full sky rotation in **24 s**; SLOW ×0.25, FAST ×4; Explorer slider 0.2–5× |
+| Animation rate | — | sidereal h / real s | NORMAL: **1 h/s** → full sky rotation in **24 s**; Slow ×0.25; Explorer slider 0.2–5× |
 
 ## Governing equations
 
 ### Hour angle and diurnal motion
 
-At local sidereal time LST, a star at right ascension RA has hour angle:
+At local sidereal time LST, a star at right ascension RA has hour angle H.
 
 ```
 H = LST − RA
@@ -69,7 +68,7 @@ along a path of constant declination — the diurnal circle.
 ### Equatorial ↔ horizontal
 
 For an observer at latitude φ, the standard spherical-astronomy transform relates (RA, Dec) to
-(altitude, azimuth). Altitude satisfies:
+(altitude, azimuth). Convert each hour of H to 15° before taking the cosine.
 
 ```
 sin(alt) = sin φ · sin Dec + cos φ · cos Dec · cos H
@@ -82,7 +81,7 @@ back into RA/Dec at the current LST (Explorer shift-click / dome drag).
 ### Declination bands
 
 At a given latitude, a declination is classified by the altitudes at upper culmination (*H* = 0) and
-lower culmination (*H* = 12 h):
+lower culmination (*H* = 12 h). The minimum test takes priority.
 
 - **Circumpolar** — never sets (minimum altitude ≥ 0).
 - **Rises and sets** — crosses the horizon.
@@ -98,8 +97,15 @@ These bands explain why Polaris stays up for mid-northern observers while southe
 - **Ecliptic**: fixed great circle on celestial-sphere views (obliquity ≈ 23.44°); not dynamically driven
   by date.
 
-Views project unit-sphere directions for diagrams; the underlying model is coordinate transform, not a
-physical Earth–atmosphere simulation.
+### Stars and trails
+
+Random placement samples RA uniformly around a turn and sin(Dec) uniformly
+from −1 to +1. This gives equal chances to equal areas on the sphere.
+The sky holds up to 30 placed stars. Trails reconstruct earlier directions
+from the current coordinates, so editing a star also changes its past arc.
+The horizon diagram shows at most one full rotation. Explorer starts with
+trails off and continuous playback duration selected. A paused forward step
+advances one second's worth of sidereal motion at the selected rate.
 
 ### Celestial Sphere morph
 
@@ -119,7 +125,9 @@ at RA = LST, Dec = φ at full horizon blend.
 
 ## References
 
-- NAAP *Rotating Sky* lab: Horizon Coordinate System, Celestial Sphere, and related student-guide
-  materials under `../Baseline/Astronomy/astroUNL/naap/`.
-- Original Flash simulators (horizon dome, celestial sphere, explorer-style location tools).
-- Standard spherical astronomy: hour angle, alt/az ↔ RA/Dec (any introductory textbook treatment).
+- [NAAP Rotating Sky](https://astro.unl.edu/naap/motion2/motion2.html) and
+  [UNL Flash sources](https://github.com/astroUNL/flash-animations/tree/79f31b77d222bd08a3b99ef57fb1f6f5da7b31c1).
+- The seven fixed asterisms in `StarPatterns.ts` use rounded bright-star
+  coordinates. Their source epoch and uncertainties are unspecified.
+- Natural Earth land polygons provide the default observer map.
+  See [map maintenance](implementation-notes.md#observer-map).
