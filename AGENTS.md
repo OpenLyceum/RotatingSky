@@ -52,7 +52,8 @@ Each screen registers `*ScreenSummaryContent` and `*KeyboardHelpContent`, with e
 
 ## Compliance carve-outs
 
-None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+- `biome.json`: the generated coastlines in `EarthShoreDataHigh.ts` and `EarthShoreDataLow.ts` skip `noApproximativeNumericConstant`; coordinate values can resemble constants such as π.
+- `earth-shore`: regenerates `EarthShoreData*.ts` from the Natural Earth land GeoJSON in `scripts/data/natural-earth/`.
 
 ## Testing
 
