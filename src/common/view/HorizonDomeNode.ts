@@ -136,6 +136,7 @@ export class HorizonDomeNode extends Node {
       const altitudeRings = includeUnderside ? ALTITUDE_RINGS_FULL : ALTITUDE_RINGS_UPPER;
       const azimuthFrom = includeUnderside ? -90 : 0;
 
+      outline.radius = projection.radius;
       outline.center = projection.center;
 
       const frontGrid = new Shape();

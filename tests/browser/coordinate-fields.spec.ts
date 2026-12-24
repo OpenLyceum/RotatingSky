@@ -49,6 +49,12 @@ test("coordinate fields accept pointer and keyboard edits and disable without a 
     ),
   ).toBe(3);
 
+  // A number that wraps to the current value must not stay on screen.
+  await page.keyboard.type("27");
+  await expect(raField).toHaveText("27");
+  await page.keyboard.press("Enter");
+  await expect(raField).toHaveText("3.0");
+
   // Leaving an uncommitted edit must restore the model value and allow live updates.
   await page.keyboard.type("9");
   await page.keyboard.press("Tab");
@@ -56,9 +62,14 @@ test("coordinate fields accept pointer and keyboard edits and disable without a 
 
   const decField = page.getByRole("textbox", { name: "declination", exact: true });
   await decField.focus();
-  for (let i = 0; i < 4; i++) {
-    await page.keyboard.press("Backspace");
+  // Twice: the second commit clamps to the value the star already has.
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.type("200");
+    await expect(decField).toHaveText("200");
+    await page.keyboard.press("Enter");
+    await expect(decField).toHaveText("90.0");
   }
+  // The first typed character replaces the old value.
   await page.keyboard.type("-20");
   await page.keyboard.press("Enter");
   await expect(decField).toHaveText("-20.0");

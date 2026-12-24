@@ -32,6 +32,7 @@ import {
 import { observeStarCoordinates } from "./observeStarCoordinates.js";
 import { SkyStarsNode } from "./SkyStarsNode.js";
 import { createStarShape } from "./starGraphics.js";
+import { trailSampleTimes } from "./trailSampleTimes.js";
 
 /**
  * Horizontal / vertical field of view in degrees. Wider than UNL StarTrails'
@@ -42,13 +43,14 @@ const SKY_VIEW_FOV_DEG = 100;
 /** Fraction of panel height below the horizon line (ground). */
 const GROUND_FRACTION = 0.15;
 
-/** Sidereal-hour spacing between trail samples. */
-const TRAIL_SAMPLE_STEP_HOURS = 0.2;
 const NUM_FADE_BANDS = 12;
 const MIN_FADE_OPACITY = 0.08;
 
 /** Margin (degrees) outside the FOV before a star is culled. */
 const FOV_MARGIN_DEG = 2;
+
+/** Lowest altitude a star can be dragged to: just above the horizon, where it is still drawn. */
+const MIN_DRAG_ALTITUDE_DEG = 0.001;
 
 /** Altitude tick marks drawn on the sky panel (degrees). */
 const ALTITUDE_TICKS_DEG = [0, 15, 30, 45, 60, 75] as const;
@@ -60,8 +62,8 @@ export type FirstPersonSkyViewNodeOptions = {
   viewDirectionProperty: TReadOnlyProperty<ViewDirection>;
   /** Localized direction label (North / East / …). */
   directionLabelProperty: TReadOnlyProperty<string>;
-  /** Accessible name for each star. */
-  starAccessibleName?: TReadOnlyProperty<string>;
+  /** Localized name of this view, used in each star's accessible name. */
+  viewNameProperty: TReadOnlyProperty<string>;
   /** Accessible help for keyboard star nudging. */
   starAccessibleHelp?: TReadOnlyProperty<string>;
 };
@@ -115,14 +117,17 @@ export class FirstPersonSkyViewNode extends Node {
       fill: RotatingSkyColors.accentColorProperty,
       pickable: false,
     });
-    const poleLabel = new Text(
-      StringManager.getInstance().getControlStrings().northCelestialPoleAbbreviationStringProperty,
-      {
+    // One Text per pole: each is bound to its localized string, so swapping poles must
+    // toggle visibility. Assigning `string` would overwrite the shared localized string.
+    const controls = StringManager.getInstance().getControlStrings();
+    const poleLabel = (labelProperty: TReadOnlyProperty<string>): Text =>
+      new Text(labelProperty, {
         font: new PhetFont({ size: 11, weight: "bold" }),
         fill: RotatingSkyColors.accentColorProperty,
         pickable: false,
-      },
-    );
+      });
+    const ncpLabel = poleLabel(controls.northCelestialPoleAbbreviationStringProperty);
+    const scpLabel = poleLabel(controls.southCelestialPoleAbbreviationStringProperty);
     const directionLabel = new Text(options.directionLabelProperty, {
       font: new PhetFont({ size: CONTROL_FONT_SIZE + 2, weight: "bold" }),
       fill: RotatingSkyColors.cardinalLabelColorProperty,
@@ -152,19 +157,22 @@ export class FirstPersonSkyViewNode extends Node {
         options.viewDirectionProperty,
         this.layoutRevisionProperty,
       ],
-      ...(options.starAccessibleName ? { accessibleName: options.starAccessibleName } : {}),
+      viewNameProperty: options.viewNameProperty,
       ...(options.starAccessibleHelp ? { accessibleHelpText: options.starAccessibleHelp } : {}),
     });
+
+    // Curves and stars are culled slightly outside the field of view, then clipped to the panel.
+    const curvesLayer = new Node({ children: [equatorPath, ...bandPaths] });
 
     this.children = [
       skyFill,
       groundFill,
       horizonLine,
       ticksPath,
-      equatorPath,
-      ...bandPaths,
+      curvesLayer,
       poleDot,
-      poleLabel,
+      ncpLabel,
+      scpLabel,
       starsNode,
       directionLabel,
       frame,
@@ -175,6 +183,9 @@ export class FirstPersonSkyViewNode extends Node {
       const b = this.bounds2;
       skyFill.setRect(b.minX, b.minY, b.width, b.height);
       frame.setRect(b.minX, b.minY, b.width, b.height);
+      const clipArea = Shape.bounds(b);
+      curvesLayer.clipArea = clipArea;
+      starsNode.clipArea = clipArea;
 
       const horizonY = this.altToY(0);
       groundFill.shape = Shape.rect(b.minX, horizonY, b.width, Math.max(0, b.maxY - horizonY));
@@ -185,7 +196,7 @@ export class FirstPersonSkyViewNode extends Node {
       directionLabel.bottom = b.maxY - 8;
 
       this.redrawEquator(equatorPath);
-      this.redrawPole(poleDot, poleLabel);
+      this.redrawPole(poleDot, ncpLabel, scpLabel);
       this.redrawTrails(bandPaths);
     };
 
@@ -198,6 +209,8 @@ export class FirstPersonSkyViewNode extends Node {
         model.horizonCelestialReferencesVisibleProperty,
         options.viewDirectionProperty,
         options.directionLabelProperty,
+        controls.northCelestialPoleAbbreviationStringProperty,
+        controls.southCelestialPoleAbbreviationStringProperty,
         this.layoutRevisionProperty,
       ],
       redraw,
@@ -293,7 +306,8 @@ export class FirstPersonSkyViewNode extends Node {
     const u = clamp((point.x - b.minX) / b.width, 0, 1);
     const v = clamp((b.maxY - point.y) / b.height, 0, 1);
     const azDeg = normalizeDegrees(this.azCenter() - SKY_VIEW_FOV_DEG / 2 + u * SKY_VIEW_FOV_DEG);
-    const altDeg = this.altMin + v * (this.altMax - this.altMin);
+    // A star on the ground is not drawn, so it could not be picked up again: stop at the horizon.
+    const altDeg = Math.max(MIN_DRAG_ALTITUDE_DEG, this.altMin + v * (this.altMax - this.altMin));
     return horizontalToEquatorial(
       altDeg,
       azDeg,
@@ -329,32 +343,24 @@ export class FirstPersonSkyViewNode extends Node {
     path.shape = shape;
   }
 
-  private redrawPole(dot: Path, label: Text): void {
+  private redrawPole(dot: Path, ncpLabel: Text, scpLabel: Text): void {
     const showRefs = this.model.horizonCelestialReferencesVisibleProperty.value;
     const lat = this.model.latitudeProperty.value;
     const direction = this.viewDirectionProperty.value;
     // NCP visible when looking north (northern lat) or SCP when looking south (southern lat).
     const showNcp = showRefs && direction === ViewDirection.NORTH && lat > 0;
     const showScp = showRefs && direction === ViewDirection.SOUTH && lat < 0;
-    if (!(showNcp || showScp)) {
-      dot.visible = false;
-      label.visible = false;
-      return;
-    }
-    const alt = Math.abs(lat);
-    const az = showNcp ? 0 : 180;
-    const screen = this.projectAltAz(alt, az);
+    const screen = showNcp || showScp ? this.projectAltAz(Math.abs(lat), showNcp ? 0 : 180) : null;
+    dot.visible = screen !== null;
+    ncpLabel.visible = screen !== null && showNcp;
+    scpLabel.visible = screen !== null && showScp;
     if (!screen) {
-      dot.visible = false;
-      label.visible = false;
       return;
     }
     dot.center = screen;
-    dot.visible = true;
-    label.string = showNcp ? "NCP" : "SCP";
+    const label = showNcp ? ncpLabel : scpLabel;
     label.centerX = screen.x;
     label.bottom = screen.y - STAR_RADIUS - 2;
-    label.visible = true;
   }
 
   private clearBandPaths(bandPaths: Path[]): void {
@@ -376,7 +382,7 @@ export class FirstPersonSkyViewNode extends Node {
   private drawStarTrail(star: StarLike, shapes: Shape[], span: number, trailStart: number, lat: number): void {
     let prevScreen: Vector2 | null = null;
     let prevBand = -1;
-    for (let t = 0; t <= span + 1e-9; t += TRAIL_SAMPLE_STEP_HOURS) {
+    for (const t of trailSampleTimes(span)) {
       const lst = normalizeHours(trailStart + t);
       const { altDeg, azDeg } = equatorialToHorizontal(star.raProperty.value, star.decProperty.value, lat, lst);
       if (altDeg < 0) {

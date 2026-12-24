@@ -32,7 +32,7 @@ export class ExplorerScreenSummaryContent extends ScreenSummaryContent {
         latitude: sky.latitudeProperty,
         longitude: sky.longitudeProperty,
         starCount: sky.stars.lengthProperty,
-        time: sky.siderealTimeProperty,
+        time: model.localSiderealTimeProperty,
       },
       { decimalPlaces: { latitude: 0, longitude: 0, starCount: 0, time: 1 } },
     );

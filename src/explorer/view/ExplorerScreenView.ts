@@ -97,6 +97,7 @@ import {
   LATITUDE_RANGE,
   LONG_TRAIL_HOURS,
   LONGITUDE_RANGE,
+  MAX_STARS,
   PANEL_CONTENT_SPACING,
   PANEL_TITLE_FONT_SIZE,
   RESET_ALL_BUTTON_BOTTOM_MARGIN,
@@ -122,12 +123,7 @@ export class ExplorerScreenView extends ScreenView {
   private readonly celProjection: SkyProjection;
   private readonly horProjection: SkyProjection;
 
-  /**
-   * The observer's *local* sidereal time = reference sidereal time + longitude. Driving every
-   * observer-relative diagram (horizon plane, globe dot, horizon-dome stars/trails/arcs, the
-   * alt/az readout) from this is what wires the longitude control to both views: moving the
-   * observer east/west rotates their local sky relative to the fixed celestial sphere.
-   */
+  /** The observer's local sidereal time, from the model (reference time + longitude). */
   private readonly localSiderealTimeProperty: TReadOnlyProperty<number>;
 
   public constructor(model: ExplorerModel, providedOptions: ExplorerScreenViewOptions) {
@@ -142,10 +138,7 @@ export class ExplorerScreenView extends ScreenView {
 
     const sky = model.sky;
     this.sky = sky;
-    const localSiderealTimeProperty = new DerivedProperty(
-      [sky.siderealTimeProperty, sky.longitudeProperty],
-      (siderealTime, longitude) => normalizeHours(siderealTime + (longitude / 360) * HOURS_PER_DAY),
-    );
+    const { localSiderealTimeProperty } = model;
     this.localSiderealTimeProperty = localSiderealTimeProperty;
     const controls = StringManager.getInstance().getControlStrings();
     const a11yResponses = StringManager.getInstance().getExplorerA11yStrings().responses;
@@ -193,7 +186,7 @@ export class ExplorerScreenView extends ScreenView {
       }),
       pointToEquatorial: (point) => this.celestialPointToEquatorial(point),
       redrawProperties: [this.celProjection.viewMatrixProperty],
-      accessibleName: controls.starStringProperty,
+      viewNameProperty: controls.celestialSphereViewStringProperty,
       accessibleHelpText: keyboardHelp.starHelpStringProperty,
     });
 
@@ -201,8 +194,10 @@ export class ExplorerScreenView extends ScreenView {
     celLabel.centerX = this.celProjection.center.x;
     celLabel.top = SCREEN_VIEW_MARGIN + 14;
     this.addChild(celLabel);
-    const celSkyRegion = this.addSphereInteraction(this.celProjection, (point) =>
-      this.celestialPointToEquatorial(point),
+    const celSkyRegion = this.addSphereInteraction(
+      this.celProjection,
+      controls.celestialSphereViewStringProperty,
+      (point) => this.celestialPointToEquatorial(point),
     );
     this.addChild(celSkyRegion);
     this.addChild(celRegions);
@@ -288,7 +283,7 @@ export class ExplorerScreenView extends ScreenView {
       },
       pointToEquatorial: (point) => this.horizonPointToEquatorial(point),
       redrawProperties: [sky.latitudeProperty, localSiderealTimeProperty, this.horProjection.viewMatrixProperty],
-      accessibleName: controls.starStringProperty,
+      viewNameProperty: controls.viewModeDiagramStringProperty,
       accessibleHelpText: keyboardHelp.starHelpStringProperty,
     });
 
@@ -323,7 +318,11 @@ export class ExplorerScreenView extends ScreenView {
     horLabel.centerX = this.horProjection.center.x;
     horLabel.top = SCREEN_VIEW_MARGIN + 14;
     this.addChild(horLabel);
-    const horSkyRegion = this.addSphereInteraction(this.horProjection, (point) => this.horizonPointToEquatorial(point));
+    const horSkyRegion = this.addSphereInteraction(
+      this.horProjection,
+      controls.viewModeDiagramStringProperty,
+      (point) => this.horizonPointToEquatorial(point),
+    );
     this.addChild(horSkyRegion);
     this.addChild(horRegions);
     this.addChild(new HorizonGroundNode(this.horProjection, { labelsVisibleProperty: sky.labelsVisibleProperty }));
@@ -361,6 +360,7 @@ export class ExplorerScreenView extends ScreenView {
       labelProperty: typeof controls.addStarRandomlyStringProperty,
       listener: () => void,
       accessibleContextResponse?: typeof controls.addStarRandomlyStringProperty,
+      enabledProperty?: TReadOnlyProperty<boolean>,
     ) =>
       new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -368,6 +368,7 @@ export class ExplorerScreenView extends ScreenView {
         listener,
         accessibleName: labelProperty,
         ...(accessibleContextResponse ? { accessibleContextResponse } : {}),
+        ...(enabledProperty ? { enabledProperty } : {}),
       });
 
     const numberControl = (
@@ -547,10 +548,11 @@ export class ExplorerScreenView extends ScreenView {
     const patternProperty = new Property<StarPattern | null>(null, { reentrant: true });
     patternProperty.lazyLink((pattern) => {
       if (pattern) {
-        sky.addPattern(pattern.stars, pattern.edges);
-        patternUtterance.alert = StringUtils.fillIn(a11yResponses.patternAddedStringProperty, {
-          pattern: pattern.nameProperty.value,
-        });
+        const added = sky.addPattern(pattern.stars, pattern.edges);
+        patternUtterance.alert = StringUtils.fillIn(
+          added ? a11yResponses.patternAddedStringProperty : a11yResponses.patternNotAddedStringProperty,
+          { pattern: pattern.nameProperty.value, max: MAX_STARS },
+        );
         this.addAccessibleContextResponse(patternUtterance);
         patternProperty.value = null;
       }
@@ -586,6 +588,7 @@ export class ExplorerScreenView extends ScreenView {
       controls.addStarRandomlyStringProperty,
       () => sky.addRandomStar(),
       a11yResponses.starAddedStringProperty,
+      sky.canAddStarProperty,
     );
     const removeAllButton = pushButton(
       controls.removeAllStarsStringProperty,
@@ -702,6 +705,7 @@ export class ExplorerScreenView extends ScreenView {
    */
   private addSphereInteraction(
     projection: SkyProjection,
+    accessibleNameProperty: TReadOnlyProperty<string>,
     pointToEquatorial: (point: Vector2) => { raHours: number; decDeg: number },
   ): Rectangle {
     const size = projection.radius * 2.4;
@@ -709,15 +713,20 @@ export class ExplorerScreenView extends ScreenView {
       fill: "rgba(0,0,0,0)",
     });
     const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
+    const a11yResponses = StringManager.getInstance().getExplorerA11yStrings().responses;
+    const utterance = new Utterance();
 
     return attachSkyCameraInteraction(region, {
       projection,
       sky: this.sky,
-      accessibleNameProperty: keyboardHelp.skyViewStringProperty,
+      accessibleNameProperty,
       accessibleHelpTextProperty: keyboardHelp.skyViewHelpStringProperty,
       onAddStarAt: (parentPoint) => {
         const { raHours, decDeg } = pointToEquatorial(parentPoint);
-        this.sky.addStar(raHours, decDeg);
+        utterance.alert = this.sky.addStar(raHours, decDeg)
+          ? a11yResponses.starAddedStringProperty
+          : StringUtils.fillIn(a11yResponses.starNotAddedStringProperty, { max: MAX_STARS });
+        this.addAccessibleContextResponse(utterance);
       },
     });
   }

@@ -35,7 +35,7 @@ const HOURS_TO_RAD = (2 * Math.PI) / HOURS_PER_DAY;
 
 export const degToRad = (deg: number): number => deg * DEG_TO_RAD;
 export const radToDeg = (rad: number): number => rad * RAD_TO_DEG;
-const hoursToRadians = (hours: number): number => hours * HOURS_TO_RAD;
+export const hoursToRadians = (hours: number): number => hours * HOURS_TO_RAD;
 export const radiansToHours = (rad: number): number => rad / HOURS_TO_RAD;
 
 /** Wraps an hour value into [0, 24). */

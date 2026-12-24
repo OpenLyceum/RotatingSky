@@ -3,7 +3,7 @@
  *
  * A compact label + white numeric field + unit row, matching the original NAAP
  * coordinate inputs beneath each sky view. Click or focus the field, type a
- * number, and press Enter to commit.
+ * number (it replaces the old value), and press Enter to commit.
  */
 
 import { PatternStringProperty, type ReadOnlyProperty, StringProperty } from "scenerystack/axon";
@@ -37,6 +37,8 @@ const parseNumber = (text: string): number | null => {
 export class EditableNumberFieldNode extends HBox {
   private editing = false;
   private editBuffer = "";
+  /** True until the first keystroke of an edit, which replaces the old value instead of appending. */
+  private replaceOnType = false;
   private displayBuffer = "";
   private fieldActive = true;
   private readonly decimalPlaces: number;
@@ -141,6 +143,7 @@ export class EditableNumberFieldNode extends HBox {
       return;
     }
     this.editing = true;
+    this.replaceOnType = true;
     if (this.editBuffer === "") {
       this.valueStringProperty.value = " ";
     } else {
@@ -157,9 +160,10 @@ export class EditableNumberFieldNode extends HBox {
     const parsed = parseNumber(this.editBuffer);
     if (parsed !== null) {
       this.onCommit(parsed);
-    } else {
-      this.cancelEditing();
     }
+    // A number that clamps or wraps to the current value sends no update, so always
+    // go back to the model's value.
+    this.cancelEditing();
   }
 
   private cancelEditing(): void {
@@ -195,10 +199,16 @@ export class EditableNumberFieldNode extends HBox {
     }
 
     if (key === "Backspace") {
+      this.replaceOnType = false;
       this.editBuffer = this.editBuffer.slice(0, -1);
       this.updateValueText();
       event.handle();
       return;
+    }
+
+    if (this.replaceOnType && /^[-.\d]$|^Decimal$/.test(key)) {
+      this.replaceOnType = false;
+      this.editBuffer = "";
     }
 
     if (key === "-" && this.editBuffer.length === 0) {

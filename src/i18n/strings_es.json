@@ -16,7 +16,7 @@
     "removeAllStars": "Eliminar todas las estrellas",
     "showHorizonPointLabels": "Mostrar etiquetas",
     "showMeridian": "Mostrar meridiano",
-    "showCelestialReferences": "Mostrar NCP, SCP, círculo de 0 h y ecuador",
+    "showCelestialReferences": "Mostrar PCN, PCS, círculo de 0 h y ecuador",
     "showCelestialEquator": "Ecuador celeste",
     "celestialSphereView": "Esfera celeste",
     "horizonView": "Horizonte",
@@ -32,7 +32,8 @@
     "prompt2": "En cualquier latitud, ¿aproximadamente qué porcentaje de la esfera celeste (de las estrellas) está por encima del horizonte?",
     "prompt3": "En la vista del horizonte, ¿dónde queda el ecuador celeste respecto al horizonte? Prueba varias latitudes.",
     "prompt4": "Vuelve a la vista de la esfera celeste. ¿Cómo se ha inclinado el plano del horizonte para tu latitud?",
-    "star": "Estrella",
+    "starName": "Estrella {{number}} ({{view}}) en ascensión recta {{ra}} horas, declinación {{dec}} grados",
+    "selectedStarName": "{{name}}, seleccionada",
     "rightAscension": "AR",
     "declination": "Dec",
     "rightAscensionLong": "ascensión recta",
@@ -123,7 +124,7 @@
   "a11y": {
     "horizonSystem": {
       "screenSummary": {
-        "playArea": "El área de juego muestra el cielo local desde el horizonte de un observador, con los puntos cardinales y el Sol y las estrellas saliendo y poniéndose a medida que el cielo gira.",
+        "playArea": "El área de juego muestra el cielo local desde el horizonte de un observador, con los puntos cardinales y las estrellas saliendo y poniéndose a medida que el cielo gira.",
         "controlArea": "El área de control permite ajustar la latitud, elegir el diagrama del horizonte o la vista del cielo, mirar al norte este sur u oeste, agregar estrellas, animar el tiempo, mostrar u ocultar trazas, regiones de declinación, ángulos, el contenido bajo el horizonte, etiquetas, el meridiano y las referencias de los polos celestes, eliminar todas las estrellas y reiniciar la simulación.",
         "interactionHint": "Explora cómo se ve el cielo desde tu ubicación sobre el horizonte."
       },
@@ -160,11 +161,14 @@
         "interactionHint": "Ajusta la latitud y avanza el tiempo para explorar el cielo giratorio."
       },
       "currentDetails": "El observador está a una latitud de {{latitude}} grados y una longitud de {{longitude}} grados. Estrellas mostradas: {{starCount}}. El tiempo sidéreo local es de {{time}} horas.",
+      "observerLocationMap": "Ubicación del observador: latitud {{latitude}} grados, longitud {{longitude}} grados",
       "responses": {
         "starAdded": "Estrella agregada a ambas vistas.",
         "starsRemoved": "Todas las estrellas eliminadas.",
         "trailsReset": "Trazas de estrellas borradas.",
-        "patternAdded": "Patrón de estrellas {{pattern}} agregado."
+        "patternAdded": "Patrón de estrellas {{pattern}} agregado.",
+        "patternNotAdded": "Patrón de estrellas {{pattern}} no agregado. Superaría el máximo de {{max}} estrellas.",
+        "starNotAdded": "Estrella no agregada. El cielo ya tiene el máximo de {{max}} estrellas."
       }
     }
   },

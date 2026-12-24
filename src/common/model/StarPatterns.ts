@@ -144,5 +144,5 @@ export const LITTLE_DIPPER_EDGES: readonly StarPatternEdge[] = [
   [3, 4],
   [4, 5],
   [5, 6],
-  [6, 1],
+  [6, 3],
 ];

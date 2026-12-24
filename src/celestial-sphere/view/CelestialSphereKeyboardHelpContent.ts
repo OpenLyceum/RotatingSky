@@ -1,8 +1,8 @@
 /**
  * CelestialSphereKeyboardHelpContent.ts
  *
- * Keyboard Shortcuts dialog for the Celestial Sphere screen. Guide-star, sky-
- * camera, and star rows come from RotatingSkyHotkeyData so icons stay in sync
+ * Keyboard Shortcuts dialog for the Celestial Sphere screen. Guide-star and sky-
+ * camera rows come from RotatingSkyHotkeyData so icons stay in sync
  * with the listeners.
  */
 
@@ -35,10 +35,6 @@ export class CelestialSphereKeyboardHelpContent extends TwoColumnKeyboardHelpCon
       KeyboardHelpSectionRow.fromHotkeyData(RotatingSkyHotkeyData.MOVE_GUIDE_STAR, {
         labelStringProperty: kb.moveGuideStarStringProperty,
         pdomLabelStringProperty: kb.moveGuideStarDescriptionStringProperty,
-      }),
-      KeyboardHelpSectionRow.fromHotkeyData(RotatingSkyHotkeyData.MOVE_STAR, {
-        labelStringProperty: kb.moveStarStringProperty,
-        pdomLabelStringProperty: kb.moveStarDescriptionStringProperty,
       }),
     ]);
 

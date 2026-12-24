@@ -101,16 +101,18 @@ These bands explain why Polaris stays up for mid-northern observers while southe
 
 Random placement samples RA uniformly around a turn and sin(Dec) uniformly
 from −1 to +1. This gives equal chances to equal areas on the sphere.
-The sky holds up to 30 placed stars. Trails reconstruct earlier directions
+The sky holds up to 30 placed stars; a pattern that does not fit is refused whole. Trails reconstruct earlier directions
 from the current coordinates, so editing a star also changes its past arc.
 The horizon diagram shows at most one full rotation. Explorer starts with
 trails off and continuous playback duration selected. A paused forward step
-advances one second's worth of sidereal motion at the selected rate.
+advances one second's worth of sidereal motion at the selected rate. A limited animation
+time counts the hours played since Play was pressed or the limit was chosen.
 
 ### Celestial Sphere morph
 
 Animated blend rotates the reference frame from equatorial (NCP up) to horizon (zenith up). Zenith sits
-at RA = LST, Dec = φ at full horizon blend.
+at RA = LST, Dec = φ. At full horizon blend north is fixed too, so the pole stays still and the stars turn
+around it as time runs. "Hide below horizon" hides the guide star and its coordinate lines while it is down.
 
 ## Simplifications and assumptions
 

@@ -33,7 +33,7 @@ Three **independent** screen models — each constructs its own `SkyModel` seede
 | Screen | Model | Notes |
 |---|---|---|
 | **Horizon System** | `HorizonSystemModel` | Composes `SkyModel`; `viewModeProperty` (diagram/sky/both), `viewDirectionProperty` (N/E/S/W cardinal view); star trails on/off (default **on**); longitude does not affect astronomy |
-| **Celestial Sphere** | `CelestialSphereModel` | Composes `SkyModel`; `systemBlendProperty` morphs equatorial↔horizon frame; separate **guide star** (sliders) vs user stars; four guided prompts; forces labels visible on construct/reset |
+| **Celestial Sphere** | `CelestialSphereModel` | Composes `SkyModel`; `systemBlendProperty` morphs equatorial↔horizon frame; separate **guide star** (sliders) vs user stars; four guided prompts; "Hide below horizon" applies to the guide star; forces labels visible on construct/reset |
 | **Explorer** | `ExplorerModel` | Thin wrapper around `SkyModel`; **longitude shifts local sidereal time** `LST + (λ/360)×24 h`; star patterns, shift-click add, trail modes (none / 3 h / 24 h), animation duration auto-pause |
 
 **Shared gotchas**
@@ -71,6 +71,8 @@ Each screen registers `*ScreenSummaryContent` and `*KeyboardHelpContent`, with e
 | `ViewDirection.test.ts` | Cardinal azimuth helpers |
 | `skyGraphics.test.ts` | Projection graphics helpers |
 | `TimeModel.test.ts` | Play/pause elapsed time |
+| `skyMorph.test.ts` | Equatorial ↔ horizon frame, fixed pole at blend 1 |
+| `skyViews.test.ts` | Pole labels, dome outline, angle/altitude arcs, sky-view clipping, accessible names |
 | `memory-leak.test.ts` | Dispose regression |
 
   Duration is 30s by default; override with `npm run test:fuzz -- 90` or `FUZZ_DURATION=90`.

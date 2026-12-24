@@ -17,8 +17,8 @@ const trailShapes = (node: SkyTrailsNode): string =>
   node.children.map((child) => (child as Path).shape?.getSVGPath()).join(" ");
 
 describe("SkyTrailsNode", () => {
-  const makeTrails = (model: SkyModel, maxLengthHours?: number): SkyTrailsNode =>
-    new SkyTrailsNode(model, new SkyProjection(), {
+  const makeTrails = (model: SkyModel, maxLengthHours?: number, projection = new SkyProjection()): SkyTrailsNode =>
+    new SkyTrailsNode(model, projection, {
       pathPointAt: (star, time) => ({
         point: equatorialToHorizonVector(star.raProperty.value, star.decProperty.value, 40, time),
         visible: true,
@@ -38,6 +38,19 @@ describe("SkyTrailsNode", () => {
     expect(trailShapes(node)).toBe(fullTrail);
     model.resetStarTrails();
     expect(trailShapes(node).trim()).toBe("");
+    node.dispose();
+  });
+
+  it.each([0.1, 0.5, 3.07])("ends a %s-hour trail exactly at the star", (hours) => {
+    const model = makeModel();
+    model.addStar(0, 70);
+    const projection = new SkyProjection();
+    const node = makeTrails(model, undefined, projection);
+    model.advanceSiderealTime(hours);
+    const newestBand = node.children.at(-1) as Path;
+    const end = newestBand.shape?.subpaths.at(-1)?.getLastPoint();
+    const star = projection.project(equatorialToHorizonVector(0, 70, 40, model.siderealTimeProperty.value));
+    expect(end?.distance(star)).toBeCloseTo(0, 6);
     node.dispose();
   });
 
@@ -84,10 +97,12 @@ describe("first-person trails", () => {
       bounds: new Bounds2(0, 0, 300, 300),
       viewDirectionProperty: new EnumerationProperty(ViewDirection.NORTH),
       directionLabelProperty: StringManager.getInstance().getControlStrings().viewDirectionNorthStringProperty,
+      viewNameProperty: StringManager.getInstance().getControlStrings().viewModeSkyStringProperty,
     });
     const shapes = (): string =>
-      node.children
-        .slice(5, 17)
+      // The curves layer holds the celestial equator, then the trail bands.
+      (node.children[4]?.children ?? [])
+        .slice(1)
         .map((child) => (child as Path).shape?.getSVGPath())
         .join(" ");
     model.advanceSiderealTime(24);

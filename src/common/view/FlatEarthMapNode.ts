@@ -7,7 +7,13 @@
  * nudge the location in 5° steps.
  */
 
-import { Multilink, type NumberProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import {
+  Multilink,
+  type NumberProperty,
+  PatternStringProperty,
+  Property,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
@@ -156,7 +162,7 @@ export class FlatEarthMapNode extends Node {
     options: FlatEarthMapNodeOptions,
   ) {
     const { width, height } = options;
-    const controls = StringManager.getInstance().getControlStrings();
+    const stringManager = StringManager.getInstance();
 
     const lonToX = (lon: number): number => ((lon + 180) / 360) * width;
     const latToY = (lat: number): number => ((90 - lat) / 180) * height;
@@ -220,7 +226,12 @@ export class FlatEarthMapNode extends Node {
       children: [mapRect, overlay],
       tagName: "div",
       focusable: true,
-      accessibleName: controls.latitudeStringProperty,
+      accessibleName: new PatternStringProperty(
+        stringManager.getExplorerA11yStrings().observerLocationMapStringProperty,
+        { latitude: latitudeProperty, longitude: longitudeProperty },
+        { decimalPlaces: 0 },
+      ),
+      accessibleHelpText: stringManager.getKeyboardHelpStrings().moveObserverLocationDescriptionStringProperty,
     });
 
     // The DragListener clamps modelPositionProperty to the lat/long bounds

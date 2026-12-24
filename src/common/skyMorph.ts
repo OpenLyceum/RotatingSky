@@ -3,26 +3,26 @@
  *
  * Builds the reference-frame rotation that morphs the Celestial Sphere view
  * between the equatorial orientation (blend 0, NCP up) and the horizon
- * orientation (blend 1, zenith up). The zenith for an observer at `latitudeDeg`
- * and local sidereal time `lstHours` lies at RA = LST, Dec = latitude; the frame
- * rotates the up-direction along the great circle from the NCP to that zenith.
+ * orientation (blend 1, zenith up). At blend 1 the frame is the full
+ * equatorial → horizon rotation, so north stays put and the stars turn around
+ * the pole as sidereal time advances.
  */
 
-import { Matrix3, Vector3 } from "scenerystack/dot";
-import { raDecToVector3 } from "./SkyCoordinates.js";
+import { Matrix3 } from "scenerystack/dot";
+import { degToRad, HOURS_PER_DAY, hoursToRadians, normalizeHours } from "./SkyCoordinates.js";
 
-const NCP = new Vector3(0, 0, 1);
-
-/** Frame matrix for the morph; identity at blend 0, equatorial→horizon at blend 1. */
+/**
+ * Frame matrix for the morph. Blend 0 is the identity (+Z = NCP, +X = RA 0h);
+ * blend 1 puts the zenith on +Z, south on +X and east on +Y (right-handed).
+ *
+ * The rotation is a spin about the NCP by the sidereal time, then a tilt by the
+ * co-latitude, each scaled by `blend`. The spin takes the short way round, so a
+ * partial blend jumps as sidereal time passes 12h; both end points are continuous.
+ */
 export const frameMatrixForBlend = (blend: number, latitudeDeg: number, lstHours: number): Matrix3 => {
-  const zenith = raDecToVector3(lstHours, latitudeDeg);
-  const dot = Math.max(-1, Math.min(1, NCP.dot(zenith)));
-  const angle = Math.acos(dot);
-  if (angle < 1e-6) {
-    return Matrix3.identity();
-  }
-  const perp = zenith.minus(NCP.timesScalar(dot)).normalized();
-  const a = blend * angle;
-  const source = NCP.timesScalar(Math.cos(a)).plus(perp.timesScalar(Math.sin(a)));
-  return Matrix3.rotateAToB(source, NCP);
+  const lst = normalizeHours(lstHours);
+  const signedLst = lst > HOURS_PER_DAY / 2 ? lst - HOURS_PER_DAY : lst;
+  const spin = Matrix3.rotationZ(-blend * hoursToRadians(signedLst));
+  const tilt = Matrix3.rotationY(-blend * degToRad(90 - latitudeDeg));
+  return tilt.timesMatrix(spin);
 };

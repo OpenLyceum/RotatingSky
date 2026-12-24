@@ -32,7 +32,8 @@
     "prompt2": "At any latitude, about what percentage of the celestial sphere (of the stars) is above the horizon?",
     "prompt3": "In the horizon view, where does the celestial equator sit relative to the horizon? Try a few latitudes.",
     "prompt4": "Switch back to the celestial-sphere view. How has the horizon plane tilted for your latitude?",
-    "star": "Star",
+    "starName": "Star {{number}} ({{view}}) at right ascension {{ra}} hours, declination {{dec}} degrees",
+    "selectedStarName": "{{name}}, selected",
     "rightAscension": "RA",
     "declination": "Dec",
     "rightAscensionLong": "right ascension",
@@ -123,7 +124,7 @@
   "a11y": {
     "horizonSystem": {
       "screenSummary": {
-        "playArea": "The play area shows the local sky from an observer's horizon, with the cardinal directions and the Sun and stars rising and setting as the sky rotates.",
+        "playArea": "The play area shows the local sky from an observer's horizon, with the cardinal directions and the stars rising and setting as the sky rotates.",
         "controlArea": "The control area lets you set the latitude, choose horizon diagram or sky view, face north east south or west, add stars, animate time, show or hide star trails, declination regions, angles, content below the horizon, labels, the meridian, and celestial-pole references, remove all stars, and reset the simulation.",
         "interactionHint": "Explore how the sky looks from your location above the horizon."
       },
@@ -160,11 +161,14 @@
         "interactionHint": "Adjust the latitude and advance time to explore the rotating sky."
       },
       "currentDetails": "The observer is at latitude {{latitude}} degrees and longitude {{longitude}} degrees. Stars shown: {{starCount}}. The local sidereal time is {{time}} hours.",
+      "observerLocationMap": "Observer location: latitude {{latitude}} degrees, longitude {{longitude}} degrees",
       "responses": {
         "starAdded": "Star added to both views.",
         "starsRemoved": "All stars removed.",
         "trailsReset": "Star trails cleared.",
-        "patternAdded": "{{pattern}} star pattern added."
+        "patternAdded": "{{pattern}} star pattern added.",
+        "patternNotAdded": "{{pattern}} star pattern not added. It does not fit under the maximum of {{max}} stars.",
+        "starNotAdded": "Star not added. The sky already holds the maximum of {{max}} stars."
       }
     }
   },

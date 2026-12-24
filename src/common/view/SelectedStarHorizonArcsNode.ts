@@ -24,9 +24,10 @@ const LABEL_OFFSET = 16;
 const verticalCirclePoints = (azDeg: number, altFrom: number, altTo: number): Vector3[] => {
   const points: Vector3[] = [];
   const step = altFrom <= altTo ? 4 : -4;
-  for (let alt = altFrom; step > 0 ? alt <= altTo : alt >= altTo; alt += step) {
+  for (let alt = altFrom; step > 0 ? alt < altTo : alt > altTo; alt += step) {
     points.push(altAzToVector3(alt, azDeg));
   }
+  points.push(altAzToVector3(altTo, azDeg));
   return points;
 };
 

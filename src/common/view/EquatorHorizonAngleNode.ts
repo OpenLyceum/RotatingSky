@@ -54,8 +54,11 @@ export class EquatorHorizonAngleNode extends Node {
     Multilink.multilink([projection.viewMatrixProperty, latitudeProperty], (_matrix, latitude) => {
       // Vertex: the due-east point, where the equator always crosses the horizon.
       const vertex = altAzToVector3(0, 90);
-      // Tangent to the horizon at the vertex (toward the south point).
-      const horizonTangent = ZENITH.cross(vertex).normalized();
+      // Tangent to the horizon at the vertex, toward the side the equator leans to:
+      // south for a northern observer, north for a southern one. That keeps the arc
+      // at 90° − |latitude|, not its supplement.
+      const southTangent = ZENITH.cross(vertex).normalized();
+      const horizonTangent = latitude < 0 ? southTangent.negated() : southTangent;
       // Tangent to the equator at the vertex (perpendicular to the pole axis).
       const poleAxis = altAzToVector3(latitude, 0);
       const equatorTangent = poleAxis.cross(vertex).normalized();

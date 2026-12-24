@@ -15,7 +15,7 @@ import {
   PatternStringProperty,
   type TReadOnlyProperty,
 } from "scenerystack/axon";
-import { clamp, Dimension2, Range, toFixed, Vector2 } from "scenerystack/dot";
+import { Dimension2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
 import { HBox, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
@@ -37,14 +37,7 @@ import {
   ROTATING_SKY_SLIDER_OPTIONS,
 } from "../../common/RotatingSkyControlOptions.js";
 import { RotatingSkyPanel } from "../../common/RotatingSkyPanel.js";
-import {
-  equatorialToHorizontal,
-  HOURS_PER_DAY,
-  normalizeHours,
-  raDecToVector3,
-  radiansToHours,
-  radToDeg,
-} from "../../common/SkyCoordinates.js";
+import { equatorialToHorizontal, HOURS_PER_DAY } from "../../common/SkyCoordinates.js";
 import { SkyProjection } from "../../common/SkyProjection.js";
 import { frameMatrixForBlend } from "../../common/skyMorph.js";
 import { attachSkyCameraInteraction } from "../../common/view/attachSkyCameraInteraction.js";
@@ -53,7 +46,6 @@ import { CelestialSphereNode } from "../../common/view/CelestialSphereNode.js";
 import { CoordinateGuideNode } from "../../common/view/CoordinateGuideNode.js";
 import { EarthGlobeNode } from "../../common/view/EarthGlobeNode.js";
 import { HorizonPlaneNode } from "../../common/view/HorizonPlaneNode.js";
-import { SkyStarsNode } from "../../common/view/SkyStarsNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import RotatingSkyColors from "../../RotatingSkyColors.js";
 import {
@@ -495,49 +487,29 @@ export class CelestialSphereScreenView extends ScreenView {
       poleAltitudeVisibleOnSphereProperty,
     );
 
+    // "Hide below horizon" hides the guide star and its RA/Dec lines while the star is down.
+    const guideStarShownProperty = new DerivedProperty(
+      [
+        model.guideStarVisibleProperty,
+        sky.hideBelowHorizonProperty,
+        model.guideRaProperty,
+        model.guideDecProperty,
+        sky.latitudeProperty,
+        sky.siderealTimeProperty,
+      ],
+      (visible, hideBelowHorizon, ra, dec, latitude, lst) =>
+        visible && (!hideBelowHorizon || equatorialToHorizontal(ra, dec, latitude, lst).altDeg >= 0),
+    );
     const coordinateGuideNode = new CoordinateGuideNode(this.projection, {
       guideRaProperty: model.guideRaProperty,
       guideDecProperty: model.guideDecProperty,
-      visibleProperty: model.guideStarVisibleProperty,
+      visibleProperty: guideStarShownProperty,
       accessibleNameProperty: new PatternStringProperty(
         controls.guideStarPositionStringProperty,
         { ra: model.guideRaProperty, dec: model.guideDecProperty },
         { decimalPlaces: { ra: 1, dec: 0 } },
       ),
       accessibleHelpTextProperty: controls.guideStarHelpStringProperty,
-    });
-
-    const starsNode = new SkyStarsNode(sky, {
-      starToPoint: (star) => {
-        // Stars sit at their equatorial position on the sphere; a star currently
-        // below the observer's horizon is hidden when "hide below horizon" is on.
-        const { altDeg } = equatorialToHorizontal(
-          star.raProperty.value,
-          star.decProperty.value,
-          sky.latitudeProperty.value,
-          sky.siderealTimeProperty.value,
-        );
-        const visible = !sky.hideBelowHorizonProperty.value || altDeg >= 0;
-        return {
-          point: this.projection.project(raDecToVector3(star.raProperty.value, star.decProperty.value)),
-          visible,
-        };
-      },
-      pointToEquatorial: (point) => {
-        const v = this.projection.unproject(point);
-        return {
-          raHours: normalizeHours(radiansToHours(Math.atan2(v.y, v.x))),
-          decDeg: radToDeg(Math.asin(clamp(v.z, -1, 1))),
-        };
-      },
-      redrawProperties: [
-        sky.latitudeProperty,
-        sky.siderealTimeProperty,
-        sky.hideBelowHorizonProperty,
-        this.projection.viewMatrixProperty,
-      ],
-      accessibleName: controls.starStringProperty,
-      accessibleHelpText: keyboardHelp.starHelpStringProperty,
     });
 
     this.addChild(sphereNode.backLayer);
@@ -548,7 +520,6 @@ export class CelestialSphereScreenView extends ScreenView {
     this.addChild(horizonPlaneNode.frontLayer);
     this.addChild(poleAltitudeNode);
     this.addChild(coordinateGuideNode.frontLayer);
-    this.addChild(starsNode);
 
     attachSkyCameraInteraction(backgroundRect, {
       projection: this.projection,
@@ -580,7 +551,7 @@ export class CelestialSphereScreenView extends ScreenView {
     });
     this.addChild(resetAllButton);
 
-    this.pdomPlayAreaNode.pdomOrder = [backgroundRect, coordinateGuideNode.frontLayer, starsNode];
+    this.pdomPlayAreaNode.pdomOrder = [backgroundRect, coordinateGuideNode.frontLayer];
     this.pdomControlAreaNode.pdomOrder = [
       latitudeControl,
       switchButton,

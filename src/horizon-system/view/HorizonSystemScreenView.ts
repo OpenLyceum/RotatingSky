@@ -7,7 +7,7 @@
  * animates the diurnal rotation, and toggles trails, angles, and regions.
  */
 
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, clamp, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
@@ -176,6 +176,7 @@ export class HorizonSystemScreenView extends ScreenView {
       labelProperty: typeof controls.addStarStringProperty,
       listener: () => void,
       accessibleContextResponse?: typeof controls.addStarStringProperty,
+      enabledProperty?: TReadOnlyProperty<boolean>,
     ): RectangularPushButton =>
       new RectangularPushButton({
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -183,12 +184,14 @@ export class HorizonSystemScreenView extends ScreenView {
         listener,
         accessibleName: labelProperty,
         ...(accessibleContextResponse ? { accessibleContextResponse } : {}),
+        ...(enabledProperty ? { enabledProperty } : {}),
       });
 
     const addStarButton = pushButton(
       controls.addStarStringProperty,
       () => sky.addRandomStar(),
       a11yResponses.starAddedStringProperty,
+      sky.canAddStarProperty,
     );
     const resetTrailsButton = pushButton(
       controls.resetStarTrailsStringProperty,
@@ -466,7 +469,7 @@ export class HorizonSystemScreenView extends ScreenView {
         sky.hideBelowHorizonProperty,
         this.projection.viewMatrixProperty,
       ],
-      accessibleName: controls.starStringProperty,
+      viewNameProperty: controls.viewModeDiagramStringProperty,
       accessibleHelpText: keyboardHelp.starHelpStringProperty,
     });
 
@@ -497,7 +500,7 @@ export class HorizonSystemScreenView extends ScreenView {
     attachSkyCameraInteraction(backgroundRect, {
       projection: this.projection,
       sky,
-      accessibleNameProperty: keyboardHelp.skyViewStringProperty,
+      accessibleNameProperty: controls.viewModeDiagramStringProperty,
       accessibleHelpTextProperty: keyboardHelp.skyViewHelpStringProperty,
     });
 
@@ -529,7 +532,7 @@ export class HorizonSystemScreenView extends ScreenView {
       bounds: initialSky,
       viewDirectionProperty: model.viewDirectionProperty,
       directionLabelProperty,
-      starAccessibleName: controls.starStringProperty,
+      viewNameProperty: controls.viewModeSkyStringProperty,
       starAccessibleHelp: keyboardHelp.starHelpStringProperty,
     });
     this.addChild(this.skyViewNode);

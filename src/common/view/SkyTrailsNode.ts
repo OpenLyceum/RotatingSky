@@ -23,6 +23,7 @@ import type { SkyModel } from "../model/SkyModel.js";
 import { HOURS_PER_DAY, normalizeHours } from "../SkyCoordinates.js";
 import type { SkyProjection } from "../SkyProjection.js";
 import { observeStarCoordinates } from "./observeStarCoordinates.js";
+import { trailSampleTimes } from "./trailSampleTimes.js";
 
 export type SkyTrailsNodeOptions = {
   /** Position of `star` on this sphere at a given sidereal time, and whether it shows. */
@@ -40,9 +41,6 @@ export type SkyTrailsNodeOptions = {
   /** Caps the trail length (sidereal hours). Omit / null for "since last reset". */
   maxLengthHoursProperty?: TReadOnlyProperty<number> | null;
 };
-
-// Sidereal-hour spacing between trail samples (smaller = smoother arcs).
-const SAMPLE_STEP_HOURS = 0.2;
 
 // Number of opacity bands along the trail (more = smoother fade, more Path nodes).
 const NUM_FADE_BANDS = 12;
@@ -67,7 +65,7 @@ const drawStarTrail = (
 ): void => {
   let prevScreen: Vector2 | null = null;
   let prevBand = -1;
-  for (let t = 0; t <= span + 1e-9; t += SAMPLE_STEP_HOURS) {
+  for (const t of trailSampleTimes(span)) {
     const { point, visible } = pathPointAt(star, normalizeHours(trailStart + t));
     if (!visible) {
       prevScreen = null;

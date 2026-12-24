@@ -17,6 +17,7 @@
 import {
   BooleanProperty,
   createObservableArray,
+  DerivedProperty,
   EnumerationProperty,
   NumberProperty,
   type ObservableArray,
@@ -97,6 +98,12 @@ export class SkyModel implements TModel {
   /** Preset patterns on the sky (Big Dipper, Orion's Belt, …) with stick-figure edges. */
   public readonly starPatternGroups: ObservableArray<StarPatternGroup> = createObservableArray<StarPatternGroup>();
 
+  /** False once the sky holds {@link MAX_STARS} stars. */
+  public readonly canAddStarProperty: TReadOnlyProperty<boolean> = new DerivedProperty(
+    [this.stars.lengthProperty],
+    (count) => count < MAX_STARS,
+  );
+
   /** The selected star (whose RA/Dec readout is shown), or null. */
   public readonly selectedStarProperty = new Property<Star | null>(null);
 
@@ -169,8 +176,8 @@ export class SkyModel implements TModel {
   private readonly defaultLatitudeProperty: TReadOnlyProperty<number>;
   private readonly defaultLongitudeProperty: TReadOnlyProperty<number>;
 
-  /** Sidereal time when the current play segment started; null while paused. */
-  private animationPlayStartSiderealTime: number | null = null;
+  /** Unwrapped sidereal hours played since Play was pressed or the duration changed. */
+  private playedHours = 0;
 
   public constructor(options: SkyModelOptions) {
     this.defaultLatitudeProperty = options.defaultLatitudeProperty;
@@ -179,9 +186,11 @@ export class SkyModel implements TModel {
     this.latitudeProperty = new NumberProperty(options.defaultLatitudeProperty.value, { range: LATITUDE_RANGE });
     this.longitudeProperty = new NumberProperty(options.defaultLongitudeProperty.value, { range: LONGITUDE_RANGE });
 
-    this.timer.isPlayingProperty.link((isPlaying) => {
-      this.animationPlayStartSiderealTime = isPlaying ? this.siderealTimeProperty.value : null;
-    });
+    const restartPlayedHours = (): void => {
+      this.playedHours = 0;
+    };
+    this.timer.isPlayingProperty.lazyLink(restartPlayedHours);
+    this.animationDurationProperty.lazyLink(restartPlayedHours);
   }
 
   // ── Stars ──────────────────────────────────────────────────────────────────
@@ -191,7 +200,9 @@ export class SkyModel implements TModel {
     if (this.stars.length >= MAX_STARS) {
       return null;
     }
-    const star = new Star(raHours, decDeg);
+    // One past the highest number in use, so numbers stay unique if a star is removed.
+    const number = Math.max(0, ...this.stars.map((other) => other.number)) + 1;
+    const star = new Star(raHours, decDeg, number);
     this.stars.push(star);
     this.selectedStarProperty.value = star;
     return star;
@@ -205,20 +216,25 @@ export class SkyModel implements TModel {
     return this.addStar(raHours, decDeg);
   }
 
-  /** Drops a preset star pattern onto the sky (used by the "star patterns…" picker). */
-  public addPattern(stars: readonly StarPatternStar[], edges: readonly StarPatternEdge[] = []): void {
+  /**
+   * Drops a preset star pattern onto the sky (used by the "star patterns…" picker).
+   * Adds nothing and returns false when the whole pattern does not fit under the cap.
+   */
+  public addPattern(stars: readonly StarPatternStar[], edges: readonly StarPatternEdge[] = []): boolean {
+    if (this.stars.length + stars.length > MAX_STARS) {
+      return false;
+    }
     const added: Star[] = [];
     for (const { raHours, decDeg } of stars) {
       const star = this.addStar(raHours, decDeg);
       if (star) {
         added.push(star);
-      } else {
-        break;
       }
     }
-    if (added.length === stars.length && edges.length > 0) {
+    if (edges.length > 0) {
       this.starPatternGroups.push({ stars: added, edges });
     }
+    return true;
   }
 
   public removeStar(star: Star): void {
@@ -294,19 +310,14 @@ export class SkyModel implements TModel {
   /** Advances sidereal time while playing, pausing once the duration limit is reached. */
   private advancePlayingTime(siderealHours: number): void {
     const limitHours = ANIMATION_DURATION_HOURS.get(this.animationDurationProperty.value) ?? null;
-    if (limitHours === null || this.animationPlayStartSiderealTime === null) {
+    if (limitHours === null) {
       this.advanceSiderealTime(siderealHours);
       return;
     }
 
-    const elapsed = siderealHoursElapsed(this.animationPlayStartSiderealTime, this.siderealTimeProperty.value);
-    const remaining = limitHours - elapsed;
-    if (remaining <= 0) {
-      this.timer.isPlayingProperty.value = false;
-      return;
-    }
-
+    const remaining = limitHours - this.playedHours;
     const advance = Math.min(siderealHours, remaining);
+    this.playedHours += advance;
     this.advanceSiderealTime(advance);
     if (advance >= remaining) {
       this.timer.isPlayingProperty.value = false;
@@ -344,10 +355,4 @@ export class SkyModel implements TModel {
     this.outlineVisibleProperty.reset();
     this.removeAllStars();
   }
-}
-
-/** Sidereal hours advanced from `startHours` to `currentHours`, accounting for midnight wrap. */
-function siderealHoursElapsed(startHours: number, currentHours: number): number {
-  const delta = currentHours - startHours;
-  return delta >= 0 ? delta : delta + HOURS_PER_DAY;
 }

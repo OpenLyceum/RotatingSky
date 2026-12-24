@@ -17,14 +17,18 @@ export class Star {
   /** Stable identifier, useful for keys and debugging. */
   public readonly id: number;
 
+  /** One-based number that tells the stars of one sky apart in accessible names. */
+  public readonly number: number;
+
   /** Right ascension in hours [0, 24). */
   public readonly raProperty: NumberProperty;
 
   /** Declination in degrees [−90, 90]. */
   public readonly decProperty: NumberProperty;
 
-  public constructor(raHours: number, decDeg: number) {
+  public constructor(raHours: number, decDeg: number, number = 1) {
     this.id = nextStarId++;
+    this.number = number;
     this.raProperty = new NumberProperty(normalizeHours(raHours));
     this.decProperty = new NumberProperty(clampDeclination(decDeg));
   }

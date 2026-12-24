@@ -13,10 +13,17 @@
  * moves it on every other sphere. Arrow keys nudge RA/Dec when a star is focused.
  */
 
-import { Multilink, type TReadOnlyProperty, type UnknownMultilink } from "scenerystack/axon";
+import {
+  DerivedProperty,
+  Multilink,
+  PatternStringProperty,
+  type TReadOnlyProperty,
+  type UnknownMultilink,
+} from "scenerystack/axon";
 import { clamp, type Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { DragListener, KeyboardListener, Node, Path } from "scenerystack/scenery";
+import { StringManager } from "../../i18n/StringManager.js";
 import RotatingSkyColors from "../../RotatingSkyColors.js";
 import { STAR_RADIUS } from "../../RotatingSkyConstants.js";
 import type { SkyModel } from "../model/SkyModel.js";
@@ -37,14 +44,14 @@ export type SkyStarsNodeOptions = {
   pointToEquatorial?: (point: Vector2) => { raHours: number; decDeg: number };
   /** Reactive inputs (besides each star's RA/Dec) that affect star positions. */
   redrawProperties: TReadOnlyProperty<unknown>[];
-  /** Accessible name for each star dot. */
-  accessibleName?: TReadOnlyProperty<string>;
+  /** Localized name of the view the stars are in; tells apart one star's entry in each view. */
+  viewNameProperty: TReadOnlyProperty<string>;
   /** Accessible help text for keyboard star nudging. */
   accessibleHelpText?: TReadOnlyProperty<string>;
 };
 
 export class SkyStarsNode extends Node {
-  private readonly dots = new Map<Star, { dot: Path; multilink: UnknownMultilink }>();
+  private readonly dots = new Map<Star, { dot: Path; multilink: UnknownMultilink; disposeName: () => void }>();
   private readonly model: SkyModel;
   private readonly options: SkyStarsNodeOptions;
 
@@ -62,12 +69,13 @@ export class SkyStarsNode extends Node {
 
   private addStar(star: Star): void {
     const canMove = Boolean(this.options.pointToEquatorial);
+    const { nameProperty, disposeName } = this.createAccessibleName(star);
     const dot = new Path(createStarShape(STAR_RADIUS), {
       cursor: canMove ? "pointer" : "default",
       tagName: "div",
       focusable: true,
       focusHighlight: Shape.circle(0, 0, STAR_RADIUS + 6),
-      ...(this.options.accessibleName && { accessibleName: this.options.accessibleName }),
+      accessibleName: nameProperty,
       ...(this.options.accessibleHelpText && { accessibleHelpText: this.options.accessibleHelpText }),
     });
 
@@ -113,8 +121,38 @@ export class SkyStarsNode extends Node {
       () => this.updateStar(star, dot),
     );
 
-    this.dots.set(star, { dot, multilink });
+    this.dots.set(star, { dot, multilink, disposeName });
     this.addChild(dot);
+  }
+
+  /** Live name with the star's number, view, RA/Dec and selected state. */
+  private createAccessibleName(star: Star): { nameProperty: TReadOnlyProperty<string>; disposeName: () => void } {
+    const controls = StringManager.getInstance().getControlStrings();
+    const plainNameProperty = new PatternStringProperty(
+      controls.starNameStringProperty,
+      {
+        number: star.number,
+        view: this.options.viewNameProperty,
+        ra: star.raProperty,
+        dec: star.decProperty,
+      },
+      { decimalPlaces: { number: 0, view: null, ra: 1, dec: 0 } },
+    );
+    const selectedNameProperty = new PatternStringProperty(controls.selectedStarNameStringProperty, {
+      name: plainNameProperty,
+    });
+    const nameProperty = new DerivedProperty(
+      [this.model.selectedStarProperty, plainNameProperty, selectedNameProperty],
+      (selectedStar, plainName, selectedName) => (selectedStar === star ? selectedName : plainName),
+    );
+    return {
+      nameProperty,
+      disposeName: () => {
+        nameProperty.dispose();
+        selectedNameProperty.dispose();
+        plainNameProperty.dispose();
+      },
+    };
   }
 
   private updateStar(star: Star, dot: Path): void {
@@ -133,6 +171,7 @@ export class SkyStarsNode extends Node {
       entry.multilink.dispose();
       this.removeChild(entry.dot);
       entry.dot.dispose();
+      entry.disposeName();
       this.dots.delete(star);
     }
   }

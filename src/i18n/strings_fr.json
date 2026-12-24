@@ -16,7 +16,7 @@
     "removeAllStars": "Supprimer toutes les étoiles",
     "showHorizonPointLabels": "Afficher les étiquettes",
     "showMeridian": "Afficher le méridien",
-    "showCelestialReferences": "Afficher NCP, SCP, cercle 0 h et équateur",
+    "showCelestialReferences": "Afficher PCN, PCS, cercle 0 h et équateur",
     "showCelestialEquator": "Équateur céleste",
     "celestialSphereView": "Sphère céleste",
     "horizonView": "Horizon",
@@ -32,7 +32,8 @@
     "prompt2": "À n'importe quelle latitude, environ quel pourcentage de la sphère céleste (des étoiles) est au-dessus de l'horizon ?",
     "prompt3": "Dans la vue horizon, où se situe l'équateur céleste par rapport à l'horizon ? Essayez plusieurs latitudes.",
     "prompt4": "Revenez à la vue sphère céleste. Comment le plan de l'horizon s'est-il incliné pour votre latitude ?",
-    "star": "Étoile",
+    "starName": "Étoile {{number}} ({{view}}) à ascension droite {{ra}} heures, déclinaison {{dec}} degrés",
+    "selectedStarName": "{{name}}, sélectionnée",
     "rightAscension": "AD",
     "declination": "Déc",
     "rightAscensionLong": "ascension droite",
@@ -123,7 +124,7 @@
   "a11y": {
     "horizonSystem": {
       "screenSummary": {
-        "playArea": "La zone de jeu montre le ciel local depuis l'horizon d'un observateur, avec les points cardinaux et le Soleil et les étoiles qui se lèvent et se couchent à mesure que le ciel tourne.",
+        "playArea": "La zone de jeu montre le ciel local depuis l'horizon d'un observateur, avec les points cardinaux et les étoiles qui se lèvent et se couchent à mesure que le ciel tourne.",
         "controlArea": "La zone de contrôle permet de régler la latitude, de choisir le diagramme de l'horizon ou la vue du ciel, de regarder vers le nord l'est le sud ou l'ouest, d'ajouter des étoiles, d'animer le temps, d'afficher ou de masquer les traînées, les régions de déclinaison, les angles, le contenu sous l'horizon, les étiquettes, le méridien et les références des pôles célestes, de supprimer toutes les étoiles et de réinitialiser la simulation.",
         "interactionHint": "Explorez l'aspect du ciel depuis votre position au-dessus de l'horizon."
       },
@@ -160,11 +161,14 @@
         "interactionHint": "Ajustez la latitude et avancez le temps pour explorer le ciel tournant."
       },
       "currentDetails": "L'observateur est à une latitude de {{latitude}} degrés et une longitude de {{longitude}} degrés. Étoiles affichées : {{starCount}}. Le temps sidéral local est de {{time}} heures.",
+      "observerLocationMap": "Position de l'observateur : latitude {{latitude}} degrés, longitude {{longitude}} degrés",
       "responses": {
         "starAdded": "Étoile ajoutée aux deux vues.",
         "starsRemoved": "Toutes les étoiles ont été supprimées.",
         "trailsReset": "Traînées d'étoiles effacées.",
-        "patternAdded": "Motif d'étoiles {{pattern}} ajouté."
+        "patternAdded": "Motif d'étoiles {{pattern}} ajouté.",
+        "patternNotAdded": "Motif d'étoiles {{pattern}} non ajouté. Il dépasserait le maximum de {{max}} étoiles.",
+        "starNotAdded": "Étoile non ajoutée. Le ciel contient déjà le maximum de {{max}} étoiles."
       }
     }
   },
